@@ -33,6 +33,8 @@
       <h1>Impromptu practice</h1>
       <p class="lead">Get a random prompt, plan quickly, then speak for 60 to 90 seconds.</p>
 
+      <div id="home-mountain" class="mountain-card" aria-live="polite"></div>
+
       <fieldset class="choice-group">
         <legend>Level</legend>
         <label class="choice">
@@ -116,6 +118,8 @@
     <!-- Review -->
     <section id="screen-review" class="screen" hidden>
       <h1>Nice work</h1>
+      <div id="review-mountain" class="mountain-card"></div>
+      <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
       <p id="review-prompt" class="prompt-text small"></p>
       <dl class="stats">
         <div><dt>Speech length</dt><dd id="review-length"></dd></div>
@@ -142,6 +146,7 @@
   </main>
 
   <script src="prompts.js"></script>
+  <script src="mountain.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

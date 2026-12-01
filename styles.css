@@ -13,6 +13,14 @@
   --warn: #9a5b00;
   --track-amber: #c98a00;
   --track-red: #c0362c;
+  --sky: #e6f3ec;
+  --sky-snow: #e9eef2;
+  --sky-storm: #c9d1d6;
+  --rock: #a9cfb7;
+  --rock-far: #d4e7da;
+  --camp: #c98a00;
+  --snowcap: #ffffff;
+  --rain: #5c6b73;
   --danger: #b42318;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.05);
@@ -32,6 +40,14 @@
     --warn: #f0b45a;
     --track-amber: #f0b45a;
     --track-red: #f2766b;
+    --sky: #142219;
+    --sky-snow: #1b2328;
+    --sky-storm: #11171b;
+    --rock: #2f5a41;
+    --rock-far: #1f3328;
+    --camp: #f0b45a;
+    --snowcap: #e6efe9;
+    --rain: #8fa3ad;
     --danger: #ff8a80;
     --shadow: none;
   }
@@ -274,7 +290,35 @@ audio { width: 100%; }
   white-space: nowrap;
 }
 
+/* Mountain progress (B19 to B23, D18). Drawn by mountain.js. */
+.mountain-card { margin: 1rem 0; }
+.mtn-scene { position: relative; overflow: hidden; border-radius: 12px; background: var(--sky); transition: background 0.8s ease; }
+.mtn-scene.is-snow { background: var(--sky-snow); }
+.mtn-scene.is-storm { background: var(--sky-storm); }
+.mtn-scene svg { display: block; width: 100%; height: auto; }
+.mtn-far { fill: var(--rock-far); }
+.mtn-ghost { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 6; opacity: 0.55; }
+.mtn-fill { fill: var(--rock); }
+.mtn-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.mtn-pt { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.mtn-tent { fill: var(--camp); opacity: 0.35; }
+.mtn-camp.is-reached .mtn-tent { opacity: 1; }
+.mtn-snowcap { fill: var(--snowcap); stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.mtn-camp.is-reached .mtn-snowcap { opacity: 1; }
+.mtn-marker-pole { stroke: var(--text); stroke-width: 2.5; }
+.mtn-marker-flag { fill: var(--track-red); stroke: var(--text); stroke-width: 1.5; }
+.mtn-marker-base { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.mtn-weather { position: absolute; z-index: 2; top: 8px; left: 8px; font-size: 0.75rem; font-weight: 700; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; }
+.mtn-flake, .mtn-drop { position: absolute; top: -12px; pointer-events: none; animation: mtn-fall linear infinite; }
+.mtn-flake { width: 5px; height: 5px; border-radius: 50%; background: var(--snowcap); opacity: 0.9; }
+.mtn-drop { width: 2px; height: 14px; background: var(--rain); opacity: 0.7; }
+@keyframes mtn-fall { to { transform: translate(-20px, 340px); } }
+.mtn-caption { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; }
+.mtn-streak { margin: 0.2rem 0 0; font-weight: 700; color: var(--accent); font-size: 0.9rem; }
+.climb-note { font-weight: 700; color: var(--accent); min-height: 1.5em; margin: 0 0 0.5rem; }
+
 @media (prefers-reduced-motion: reduce) {
+  .mtn-flake, .mtn-drop { display: none; }
   .track-fill { transition: none; }
   .track-timer.pop { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

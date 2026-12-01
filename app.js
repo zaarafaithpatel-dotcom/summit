@@ -19,6 +19,7 @@
   const ROLL_DURATION_MS = 2000;       // B8: 2 second roll
   const MIN_AGE = 13;                  // B1
   const AGE_KEY = "summit.ageCheck";
+  const MIN_CLIMB_SECONDS = 15;        // a speech must last at least this long to count as a step up
 
   // ---------- State ----------
   const state = {
@@ -42,6 +43,7 @@
     document.querySelectorAll(".screen").forEach((el) => { el.hidden = true; });
     const screen = $("screen-" + name);
     screen.hidden = false;
+    if (name === "home") renderHomeMountain();
     const heading = screen.querySelector("h1, .eyebrow");
     if (heading) {
       heading.setAttribute("tabindex", "-1");
@@ -461,6 +463,40 @@
     });
   }
 
+  // ---------- Mountain ----------
+  function selectedLevel() {
+    const checked = document.querySelector('input[name="level"]:checked');
+    return checked ? parseInt(checked.value, 10) : 1;
+  }
+
+  function renderHomeMountain() {
+    if (!window.SummitMountain) return;
+    window.SummitMountain.render($("home-mountain"), selectedLevel());
+  }
+
+  document.querySelectorAll('input[name="level"]').forEach((input) => {
+    input.addEventListener("change", renderHomeMountain);
+  });
+
+  // Each finished speech moves the climber one step up the mountain for that level (B20).
+  function climbAfterSpeech(seconds) {
+    const note = $("review-climb");
+    const box = $("review-mountain");
+    if (!window.SummitMountain) { box.textContent = ""; note.textContent = ""; return; }
+    if (seconds < MIN_CLIMB_SECONDS) {
+      window.SummitMountain.render(box, state.level);
+      note.textContent = "Speeches need to last at least " + MIN_CLIMB_SECONDS + " seconds to count as a step up.";
+      return;
+    }
+    const result = window.SummitMountain.recordSpeech(state.level);
+    window.SummitMountain.render(box, state.level, { from: result.before });
+    if (result.peakAlready) note.textContent = "You're already at the peak. Keep practicing to stay sharp.";
+    else if (result.reachedPeak) note.textContent = "You reached the peak!";
+    else if (result.reachedCamp) note.textContent = "Base camp reached! You can't slip below here.";
+    else if (result.weatherBefore !== "clear") note.textContent = "Welcome back! The weather cleared and you climbed a step.";
+    else note.textContent = "One step higher.";
+  }
+
   // ---------- Review ----------
   function showReview() {
     releaseMicrophone();
@@ -471,6 +507,7 @@
     const main = state.clips.find((c) => c.label === "Your speech");
     const seconds = main ? main.seconds : 0;
     $("review-length").textContent = formatTime(seconds);
+    climbAfterSpeech(seconds);
 
     const note = $("review-length-note");
     if (seconds < TARGET_MIN) {
