@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUMMIT. | Impromptu speaking practice</title>
+  <meta name="description" content="Practice impromptu speaking with random prompts, timed prep and recorded speeches.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <span class="logo">SUMMIT.</span>
+  </header>
+
+  <main id="app">
+    <!-- Age screen (B1: 13+ only, neutral age question) -->
+    <section id="screen-age" class="screen" hidden>
+      <h1>Before you start</h1>
+      <p>What year were you born?</p>
+      <form id="age-form" class="stack">
+        <label for="birth-year" class="visually-hidden">Birth year</label>
+        <select id="birth-year" required></select>
+        <button type="submit" class="btn btn-primary">Continue</button>
+      </form>
+      <p id="age-blocked" class="notice" hidden>
+        Sorry, SUMMIT. is only available for people 13 and older.
+      </p>
+    </section>
+
+    <!-- Home: pick level and category -->
+    <section id="screen-home" class="screen" hidden>
+      <h1>Impromptu practice</h1>
+      <p class="lead">Get a random prompt, plan quickly, then speak for 60 to 90 seconds.</p>
+
+      <fieldset class="choice-group">
+        <legend>Level</legend>
+        <label class="choice">
+          <input type="radio" name="level" value="1" checked>
+          <span><strong>Level 1</strong><small>60s prep, notes stay visible while you speak</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="level" value="2">
+          <span><strong>Level 2</strong><small>30s prep, notes hidden, plus a follow-up question</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="level" value="3">
+          <span><strong>Level 3</strong><small>No prep, 5 second countdown</small></span>
+        </label>
+      </fieldset>
+
+      <label for="category" class="field-label">Category</label>
+      <select id="category">
+        <option value="any">Any category</option>
+        <option value="persuasive">Persuasive</option>
+        <option value="fun">Fun and humorous</option>
+        <option value="everyday">Everyday and hypothetical</option>
+      </select>
+
+      <button id="start-btn" class="btn btn-primary btn-large">Start</button>
+      <p id="mic-error" class="notice error" role="alert" hidden></p>
+      <p class="fine-print">Your recording stays in this browser tab and is deleted when you leave. Nothing is uploaded.</p>
+    </section>
+
+    <!-- Prompt roll -->
+    <section id="screen-roll" class="screen" hidden>
+      <p class="eyebrow">Your prompt</p>
+      <div class="prompt-card" aria-live="polite">
+        <p id="roll-text" class="prompt-text"></p>
+      </div>
+      <div id="roll-actions" class="row" hidden>
+        <button id="reroll-btn" class="btn">Reroll (1 left)</button>
+        <button id="accept-btn" class="btn btn-primary">Use this prompt</button>
+      </div>
+    </section>
+
+    <!-- Prep -->
+    <section id="screen-prep" class="screen" hidden>
+      <p class="eyebrow">Prep time</p>
+      <p id="prep-prompt" class="prompt-text small"></p>
+      <div id="prep-timer-wrap" class="track-timer">
+        <svg viewBox="0 0 240 120" aria-hidden="true" focusable="false">
+          <path class="track-bg" d="M120 8 H180 A52 52 0 0 1 180 112 H60 A52 52 0 0 1 60 8 Z"></path>
+          <path id="prep-track" class="track-fill" pathLength="100" d="M120 8 H180 A52 52 0 0 1 180 112 H60 A52 52 0 0 1 60 8 Z"></path>
+        </svg>
+        <div id="prep-timer" class="track-label" aria-live="off">1:00</div>
+      </div>
+      <p id="prep-sr" class="visually-hidden" aria-live="polite"></p>
+      <div id="prep-notes-wrap">
+        <label for="notes" class="field-label">Notes</label>
+        <textarea id="notes" rows="6" placeholder="- Main point&#10;- Reason 1&#10;- Reason 2&#10;- Closing line"></textarea>
+        <p id="notes-hint" class="fine-print"></p>
+      </div>
+      <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
+      <button id="skip-prep-btn" class="btn">I'm ready, start speaking</button>
+    </section>
+
+    <!-- Speaking -->
+    <section id="screen-speak" class="screen" hidden>
+      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="speak-label">Recording</span></p>
+      <p id="speak-prompt" class="prompt-text small"></p>
+      <div id="speak-timer" class="timer">0:00</div>
+      <div class="progress" aria-hidden="true">
+        <div id="speak-bar" class="progress-bar"></div>
+        <span class="progress-mark" style="left: 50%"></span>
+        <span class="progress-mark" style="left: 75%"></span>
+      </div>
+      <p id="speak-status" class="status" aria-live="polite">Aim for 60 to 90 seconds.</p>
+      <div id="speak-notes" class="notes-view" hidden></div>
+      <div class="row">
+        <button id="restart-btn" class="btn">Restart (1 left)</button>
+        <button id="stop-btn" class="btn btn-primary">Finish</button>
+      </div>
+    </section>
+
+    <!-- Review -->
+    <section id="screen-review" class="screen" hidden>
+      <h1>Nice work</h1>
+      <p id="review-prompt" class="prompt-text small"></p>
+      <dl class="stats">
+        <div><dt>Speech length</dt><dd id="review-length"></dd></div>
+        <div><dt>Level</dt><dd id="review-level"></dd></div>
+      </dl>
+      <p id="review-length-note" class="notice" hidden></p>
+
+      <h2>Listen back</h2>
+      <div id="review-audio" class="stack"></div>
+
+      <h2>Quick self-check</h2>
+      <p class="fine-print">AI feedback is coming later. For now, listen once and answer these honestly.</p>
+      <ol class="checklist">
+        <li>Did your first sentence answer the prompt directly?</li>
+        <li>Could a listener name your main reasons after one listen?</li>
+        <li>Did you have a clear closing line, or did you trail off?</li>
+        <li>Where did you pause to think? Was it filled with "um" or "like"?</li>
+      </ol>
+      <label for="takeaway" class="field-label">One thing to try next time</label>
+      <input id="takeaway" type="text" maxlength="200" placeholder="e.g. Say my main point in the first 10 seconds">
+
+      <button id="again-btn" class="btn btn-primary btn-large">Next prompt</button>
+    </section>
+  </main>
+
+  <script src="prompts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

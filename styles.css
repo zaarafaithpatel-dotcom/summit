@@ -1,0 +1,281 @@
+/* SUMMIT. styles: calm, friendly, green palette, light and dark follow the device (B13) */
+
+:root {
+  --bg: #f6faf7;
+  --surface: #ffffff;
+  --text: #17261d;
+  --muted: #5b6e62;
+  --border: #d5e3d9;
+  --accent: #1f7a4a;
+  --accent-hover: #186239;
+  --accent-soft: #e3f2e8;
+  --on-accent: #ffffff;
+  --warn: #9a5b00;
+  --track-amber: #c98a00;
+  --track-red: #c0362c;
+  --danger: #b42318;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1712;
+    --surface: #17221b;
+    --text: #e6efe9;
+    --muted: #9cb0a3;
+    --border: #2a3a30;
+    --accent: #4cc283;
+    --accent-hover: #6fd39c;
+    --accent-soft: #1d3326;
+    --on-accent: #0b1a11;
+    --warn: #f0b45a;
+    --track-amber: #f0b45a;
+    --track-red: #f2766b;
+    --danger: #ff8a80;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Elements with the hidden attribute stay hidden even when a class sets display (for example .row). */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.site-header {
+  padding: 1rem 1.25rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.logo {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+.screen {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.75rem 1.5rem;
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.1rem; margin: 1.75rem 0 0.5rem; }
+.lead { color: var(--muted); margin-top: 0; }
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+
+.fine-print { font-size: 0.85rem; color: var(--muted); }
+
+.stack { display: flex; flex-direction: column; gap: 0.75rem; }
+.row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.row .btn { flex: 1 1 160px; }
+
+/* Buttons */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.75rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  min-height: 44px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-large { width: 100%; margin-top: 1.5rem; padding: 0.95rem; font-size: 1.05rem; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Form fields */
+select, input[type="text"], textarea {
+  font: inherit;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+textarea { resize: vertical; }
+.field-label { display: block; font-weight: 600; margin: 1.25rem 0 0.4rem; }
+
+.choice-group { border: 0; padding: 0; margin: 1.5rem 0 0; }
+.choice-group legend { font-weight: 600; margin-bottom: 0.4rem; }
+.choice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice input { margin-top: 0.3rem; accent-color: var(--accent); }
+.choice span { display: flex; flex-direction: column; }
+.choice small { color: var(--muted); }
+
+/* Prompt */
+.prompt-card {
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 2rem 1.25rem;
+  min-height: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.prompt-text { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.prompt-text.small { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
+.rolling .prompt-text { opacity: 0.55; filter: blur(0.5px); }
+
+/* Timers */
+.timer {
+  font-size: 3.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  margin: 1rem 0;
+}
+.timer.low { color: var(--warn); }
+
+/* Prep timer track (P15): a horizontal oval that drains clockwise from the top.
+   In the last 5 seconds the stroke shifts green to amber to red (set in app.js). No sound. */
+.track-timer {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 2 / 1;
+  margin: 1rem auto;
+}
+.track-timer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.track-bg, .track-fill { fill: none; stroke-width: 12; }
+.track-bg { stroke: var(--accent-soft); }
+.track-fill {
+  stroke: var(--accent);
+  stroke-linecap: butt;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.track-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.track-timer.pop { animation: track-pop 0.42s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes track-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.countdown {
+  font-size: 5rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--accent);
+  margin: 1rem 0;
+}
+
+.progress {
+  position: relative;
+  height: 10px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar { height: 100%; width: 0; background: var(--accent); transition: width 0.25s linear; }
+.progress-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--border); }
+
+.status { text-align: center; color: var(--muted); min-height: 1.5em; }
+.status.warn { color: var(--warn); font-weight: 600; }
+
+.rec-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--danger);
+  vertical-align: middle;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+.notes-view {
+  white-space: pre-wrap;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 0.8rem;
+  margin-top: 1rem;
+}
+
+/* Review */
+.stats { display: flex; gap: 1rem; margin: 1rem 0; }
+.stats div { flex: 1; background: var(--bg); border-radius: 10px; padding: 0.75rem; }
+.stats dt { font-size: 0.8rem; color: var(--muted); }
+.stats dd { margin: 0; font-size: 1.3rem; font-weight: 700; }
+audio { width: 100%; }
+.checklist { padding-left: 1.2rem; }
+.checklist li { margin-bottom: 0.4rem; }
+
+.notice {
+  background: var(--accent-soft);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+}
+.notice.error { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-fill { transition: none; }
+  .track-timer.pop { animation: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
