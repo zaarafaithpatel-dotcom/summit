@@ -408,3 +408,60 @@ body[data-mode="lesson"] .site-header { display: none; }
 @keyframes path-land { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .path-scene .mtn-flake, .path-scene .mtn-drop { animation-name: path-fall; }
 @keyframes path-fall { to { transform: translate(-30px, 700px); } }
+
+/* ---------- Responsive layout: phone, tablet and desktop ---------- */
+/* Phones (up to 700px): one column, bottom tab bar (rules above).
+   Tablets (701px+): wider content, tabs in the header, level cards side by side.
+   Small laptops (900px+): speeches and the review use two columns.
+   Desktops (1024px+): a left side rail for navigation, and the Path tab shows the trail beside your stats. */
+
+@media (min-width: 701px) {
+  .site-header, main, .lesson-bar { max-width: 760px; }
+  .screen { padding: 2rem; }
+  h1 { font-size: 1.85rem; }
+  .prompt-text { font-size: 1.6rem; }
+  .choice-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .choice-group legend { grid-column: 1 / -1; }
+  .choice-group .choice { margin: 0; height: 100%; }
+  #screen-practice .btn-large { max-width: 360px; }
+  .path-stats dd { font-size: 1.4rem; }
+}
+
+/* Tablets in landscape and up: Path shows the trail beside the stats and today's lesson. */
+@media (min-width: 820px) {
+  .path-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 2rem; align-items: start; }
+  .path-side { grid-column: 2; grid-row: 1; position: sticky; top: 1.5rem; }
+  .path-main { grid-column: 1; grid-row: 1; min-width: 0; }
+  .path-side .mountain-chips { flex-wrap: wrap; }
+}
+
+/* Laptops: during a speech, notes sit beside the timer instead of below it. */
+@media (min-width: 900px) {
+  body[data-mode="lesson"] main, body[data-mode="lesson"] .lesson-bar { max-width: 960px; }
+  #screen-prep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  #screen-prep > * { grid-column: 1; }
+  #screen-prep > #prep-notes-wrap { grid-column: 2; grid-row: 1 / span 8; }
+  #screen-prep #notes { min-height: 18rem; }
+  #screen-speak:has(#speak-notes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  #screen-speak:has(#speak-notes:not([hidden])) > * { grid-column: 1; }
+  #screen-speak:has(#speak-notes:not([hidden])) > #speak-notes { grid-column: 2; grid-row: 1 / span 7; margin-top: 0; }
+  .review-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .review-check-title { margin-top: 0.4rem; }
+  #screen-review .btn-large { max-width: 360px; margin-left: auto; display: block; }
+  #screen-roll .prompt-card { padding: 2.5rem 2rem; }
+  #screen-roll .row { max-width: 520px; }
+}
+
+/* Desktops: navigation moves to a left side rail. */
+@media (min-width: 1024px) {
+  body[data-mode="tabs"] { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+  body[data-mode="tabs"] .site-header { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    gap: 1.5rem; max-width: none; margin: 0; padding: 1.75rem 1rem; position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--border); }
+  body[data-mode="tabs"] .logo { padding: 0 0.8rem; font-size: 1.35rem; }
+  body[data-mode="tabs"] .tabbar { flex-direction: column; gap: 0.4rem; }
+  body[data-mode="tabs"] .tab { padding: 0.65rem 0.8rem; font-size: 1.02rem; }
+  body[data-mode="tabs"] main { grid-column: 2; grid-row: 1; width: 100%; max-width: 1080px; padding: 2rem 2.5rem 3rem; margin: 0 auto; }
+  .path-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 3rem; }
+  #screen-practice { max-width: 820px; }
+}
+@media (min-width: 1024px) { .path-scene { max-width: 440px; } }

@@ -49,7 +49,8 @@
     </section>
 
     <!-- Path tab (D25): the mountain is home -->
-    <section id="screen-path" class="screen" hidden>
+    <section id="screen-path" class="screen path-layout" hidden>
+      <div class="path-side">
       <dl class="path-stats">
         <div><dt>Day streak</dt><dd id="path-streak">0</dd></div>
         <div><dt>Steps</dt><dd id="path-step">0 / 20</dd></div>
@@ -68,8 +69,11 @@
       </div>
       <h1 id="path-title">Mountain 1</h1>
       <p id="path-subtitle" class="lead"></p>
-      <div id="path-mountain" class="path-wrap"></div>
       <p class="fine-print">Every finished speech of 15 seconds or more is one step. Base camps every 5 steps keep your height if you miss days.</p>
+      </div>
+      <div class="path-main">
+        <div id="path-mountain" class="path-wrap"></div>
+      </div>
     </section>
 
     <!-- Practice tab: pick any level and category -->
@@ -159,6 +163,8 @@
 
     <!-- Review -->
     <section id="screen-review" class="screen" hidden>
+      <div class="review-grid">
+      <div class="review-col">
       <h1>Nice work</h1>
       <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
       <p id="review-prompt" class="prompt-text small"></p>
@@ -170,8 +176,9 @@
 
       <h2>Listen back</h2>
       <div id="review-audio" class="stack"></div>
-
-      <h2>Quick self-check</h2>
+      </div>
+      <div class="review-col">
+      <h2 class="review-check-title">Quick self-check</h2>
       <p class="fine-print">AI feedback is coming later. For now, listen once and answer these honestly.</p>
       <ol class="checklist">
         <li>Did your first sentence answer the prompt directly?</li>
@@ -181,6 +188,8 @@
       </ol>
       <label for="takeaway" class="field-label">One thing to try next time</label>
       <input id="takeaway" type="text" maxlength="200" placeholder="e.g. Say my main point in the first 10 seconds">
+      </div>
+      </div>
 
       <button id="again-btn" class="btn btn-primary btn-large">Back to the mountain</button>
     </section>
