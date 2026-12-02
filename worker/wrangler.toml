@@ -1,0 +1,19 @@
+# Used only if we deploy with Wrangler from Terminal (needs Wrangler 4.36.0+).
+# The dashboard setup in README.md does not need this file.
+name = "summit-helper"
+main = "summit-helper.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://zaarafaithpatel-dotcom.github.io"
+
+# Secrets (set with `wrangler secret put NAME`, never written here):
+# ASSEMBLYAI_API_KEY, INVITE_CODE, TURNSTILE_SECRET
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
