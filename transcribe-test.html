@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUMMIT. transcription test</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Week 2 transcription test page (D20, D26). Internal tool, not part of the user-facing app.
+     The recording goes to our Cloudflare helper, then to AssemblyAI, and is deleted there after transcribing.
+     Nothing is saved in this page. */
+  :root {
+    --bg: #f6faf7; --surface: #ffffff; --text: #17261d; --muted: #5b6e62;
+    --border: #d5e3d9; --accent: #1f7a4a; --accent-hover: #186239; --accent-deep: #145a35;
+    --accent-soft: #e3f2e8; --on-accent: #ffffff; --warn: #9a5b00; --filler: #fde7b0; --filler-text: #5a3d00;
+    --pause: #dfe7ef; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1712; --surface: #17221b; --text: #e6efe9; --muted: #9cb0a3;
+      --border: #2a3a30; --accent: #4cc283; --accent-hover: #6fd39c; --accent-deep: #2e8a59;
+      --accent-soft: #1d3326; --on-accent: #0b1a11; --warn: #f0b45a; --filler: #5a4410; --filler-text: #ffe3a3;
+      --pause: #26313b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type=text], input[type=password], input[type=url] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
+  button { font: inherit; font-weight: 700; padding: 11px 16px; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: 0 3px 0 var(--accent-deep); min-height: 44px; }
+  button:active { transform: translateY(3px); box-shadow: none; }
+  button.secondary { background: transparent; color: var(--accent); box-shadow: 0 3px 0 var(--border); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .status { color: var(--muted); min-height: 1.5em; margin: 8px 0 0; }
+  .status.warn { color: var(--warn); font-weight: 600; }
+  .timer { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0; }
+  .stats div { background: var(--bg); border-radius: 10px; padding: 10px; }
+  .stats dt { font-size: 0.8rem; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .transcript { line-height: 1.9; }
+  .w-filler { background: var(--filler); color: var(--filler-text); border-radius: 4px; padding: 1px 3px; font-weight: 700; }
+  .w-watch { text-decoration: underline dotted; text-underline-offset: 3px; }
+  .w-pause { display: inline-block; background: var(--pause); color: var(--muted); border-radius: 4px; padding: 0 5px; font-size: 0.8rem; margin: 0 2px; }
+  .fine { font-size: 0.85rem; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Transcription test</h1>
+  <p class="lead">A week 2 test tool for SUMMIT. Record a short speech, get a word-for-word transcript with filler words kept, and see the counts our code calculates. No AI feedback yet.</p>
+
+  <section class="card stack" aria-labelledby="setup-h">
+    <h2 id="setup-h">1. Setup</h2>
+    <div>
+      <label for="helper-url">Helper address</label>
+      <input id="helper-url" type="url" placeholder="https://summit-helper.YOUR-SUBDOMAIN.workers.dev" autocomplete="off">
+    </div>
+    <div>
+      <label for="invite">Invite code</label>
+      <input id="invite" type="password" autocomplete="off">
+    </div>
+    <p class="fine">The helper address is remembered in this browser. The invite code is not.</p>
+  </section>
+
+  <section class="card" aria-labelledby="rec-h">
+    <h2 id="rec-h">2. Record (up to 2 minutes)</h2>
+    <p class="fine">Try a 60 to 90 second answer to: "Is it better to be early or exactly on time?" Say a few "um"s on purpose to test the counter.</p>
+    <div class="timer" id="timer" aria-live="off">0:00</div>
+    <div class="row">
+      <button id="rec-btn" type="button">Start recording</button>
+      <button id="stop-btn" type="button" class="secondary" disabled>Stop</button>
+    </div>
+    <audio id="playback" controls hidden style="width:100%;margin-top:12px"></audio>
+    <p id="rec-status" class="status" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="send-h">
+    <h2 id="send-h">3. Send</h2>
+    <div id="turnstile-box"></div>
+    <p id="turnstile-note" class="fine" hidden>The human check isn't set up on this page yet (no site key), so the helper will refuse requests.</p>
+    <div class="row"><button id="send-btn" type="button" disabled>Transcribe</button></div>
+    <p id="send-status" class="status" role="status"></p>
+  </section>
+
+  <section id="results" class="card stack" hidden aria-labelledby="res-h">
+    <h2 id="res-h">4. Results</h2>
+    <dl class="stats">
+      <div><dt>Fillers per minute</dt><dd id="m-fpm">0</dd></div>
+      <div><dt>Fillers</dt><dd id="m-fillers">0</dd></div>
+      <div><dt>Words per minute</dt><dd id="m-wpm">0</dd></div>
+      <div><dt>Long pauses (2s+)</dt><dd id="m-pauses">0</dd></div>
+      <div><dt>Speaking time</dt><dd id="m-time">0s</dd></div>
+    </dl>
+    <p id="m-thin" class="status warn" hidden>Too short to judge fairly (under 20 seconds or 40 words).</p>
+    <div>
+      <p class="fine">Highlighted: fillers. Dotted underline: watch words (shown, never counted). Grey tags: pauses of 2 seconds or more.</p>
+      <p id="transcript" class="transcript"></p>
+    </div>
+    <p id="model" class="fine"></p>
+  </section>
+</main>
+
+<script src="metrics.js"></script>
+<script>
+(function () {
+  "use strict";
+  // Fill in after creating the Turnstile widget in Cloudflare (Turnstile > Add widget). The site key is public; the secret is not.
+  var TURNSTILE_SITE_KEY = "";
+  var MAX_SECONDS = 120;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var urlInput = $("helper-url"), inviteInput = $("invite");
+  var recBtn = $("rec-btn"), stopBtn = $("stop-btn"), sendBtn = $("send-btn");
+  var recorder = null, chunks = [], blob = null, stream = null, tick = null, startedAt = 0;
+  var turnstileToken = "", widgetId = null;
+
+  try { urlInput.value = localStorage.getItem("summit.helperUrl") || ""; } catch (e) {}
+  urlInput.addEventListener("change", function () { try { localStorage.setItem("summit.helperUrl", urlInput.value.trim()); } catch (e) {} });
+
+  // ---------- Turnstile ----------
+  if (TURNSTILE_SITE_KEY) {
+    window.onTurnstileLoad = function () {
+      widgetId = window.turnstile.render("#turnstile-box", {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: function (t) { turnstileToken = t; updateSend(); },
+        "expired-callback": function () { turnstileToken = ""; updateSend(); },
+        "error-callback": function () { turnstileToken = ""; updateSend(); },
+      });
+    };
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  } else {
+    $("turnstile-note").hidden = false;
+  }
+
+  function updateSend() { sendBtn.disabled = !(blob && (turnstileToken || !TURNSTILE_SITE_KEY)); }
+
+  // ---------- Recording ----------
+  function pickType() {
+    var types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < types.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported(types[i])) return types[i];
+    return "";
+  }
+  function fmt(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+
+  recBtn.addEventListener("click", async function () {
+    $("rec-status").textContent = ""; $("rec-status").className = "status";
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      $("rec-status").textContent = err && err.name === "NotAllowedError"
+        ? "Microphone access was blocked. Allow it in your browser's site settings, then reload."
+        : "Couldn't start the microphone (" + (err && err.name) + ").";
+      $("rec-status").className = "status warn";
+      return;
+    }
+    var type = pickType();
+    recorder = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+    chunks = []; blob = null; updateSend();
+    recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = function () {
+      blob = new Blob(chunks, { type: (recorder.mimeType || "audio/webm").split(";")[0] });
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      var a = $("playback"); a.src = URL.createObjectURL(blob); a.hidden = false;
+      $("rec-status").textContent = "Recorded " + fmt((Date.now() - startedAt) / 1000) + " (" + Math.round(blob.size / 1024) + " KB).";
+      updateSend();
+    };
+    recorder.start();
+    startedAt = Date.now();
+    recBtn.disabled = true; stopBtn.disabled = false;
+    tick = setInterval(function () {
+      var secs = (Date.now() - startedAt) / 1000;
+      $("timer").textContent = fmt(secs);
+      if (secs >= MAX_SECONDS) stop();
+    }, 250);
+  });
+
+  function stop() {
+    clearInterval(tick);
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    recBtn.disabled = false; stopBtn.disabled = true; recBtn.textContent = "Record again";
+  }
+  stopBtn.addEventListener("click", stop);
+
+  // ---------- Send ----------
+  sendBtn.addEventListener("click", async function () {
+    var base = urlInput.value.trim().replace(/\/+$/, "");
+    var status = $("send-status");
+    status.className = "status";
+    if (!/^https:\/\//.test(base)) { status.textContent = "Enter the helper address (it starts with https://)."; status.className = "status warn"; return; }
+    if (!inviteInput.value) { status.textContent = "Enter the invite code."; status.className = "status warn"; return; }
+    sendBtn.disabled = true;
+    status.textContent = "Transcribing... this usually takes 5 to 20 seconds.";
+    try {
+      var res = await fetch(base + "/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": blob.type || "audio/webm", "X-Invite-Code": inviteInput.value, "X-Turnstile-Token": turnstileToken },
+        body: blob,
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || ("The helper answered " + res.status + "."));
+      showResults(data);
+      status.textContent = "Done. The transcript was deleted from AssemblyAI after this.";
+    } catch (err) {
+      status.textContent = err.message || "Couldn't reach the helper. Check the address and your connection.";
+      status.className = "status warn";
+    } finally {
+      // Turnstile tokens work once, so get a fresh one for the next try.
+      turnstileToken = "";
+      if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId);
+      updateSend();
+    }
+  });
+
+  function showResults(data) {
+    var words = Array.isArray(data.words) ? data.words : [];
+    var m = window.SummitMetrics.analyze(words);
+    $("m-fpm").textContent = m.fillersPerMinute;
+    $("m-fillers").textContent = m.fillerCount;
+    $("m-wpm").textContent = m.wordsPerMinute;
+    $("m-pauses").textContent = m.longPauses.length;
+    $("m-time").textContent = m.speakingSeconds + "s";
+    $("m-thin").hidden = m.enoughToJudge;
+
+    // Build the transcript with text nodes only (never innerHTML), so speech text can't inject markup.
+    var box = $("transcript"); box.textContent = "";
+    var pauseAfter = {};
+    m.longPauses.forEach(function (p) { pauseAfter[p.afterIndex] = p.ms; });
+    words.forEach(function (w, i) {
+      var span = document.createElement("span");
+      span.textContent = w.text;
+      if (window.SummitMetrics.isFiller(w.text)) span.className = "w-filler";
+      else if (window.SummitMetrics.isWatchWord(w.text)) span.className = "w-watch";
+      box.appendChild(span);
+      box.appendChild(document.createTextNode(" "));
+      if (pauseAfter[i]) {
+        var tag = document.createElement("span");
+        tag.className = "w-pause";
+        tag.textContent = "pause " + (pauseAfter[i] / 1000).toFixed(1) + "s";
+        box.appendChild(tag);
+        box.appendChild(document.createTextNode(" "));
+      }
+    });
+    if (!words.length) box.textContent = data.text || "(No words were recognized.)";
+    $("model").textContent = data.model ? "Model: " + data.model : "";
+    $("results").hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
