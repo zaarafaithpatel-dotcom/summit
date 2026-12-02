@@ -5,9 +5,10 @@
 // AssemblyAI for a word-for-word transcript (filler words kept), deletes the transcript
 // from AssemblyAI, and returns the words to the browser. Nothing is stored here.
 //
-// Protection (D24): only our website's address may call it, every request needs the
-// invite code and a fresh Turnstile token, audio type and size are checked, and an
-// optional rate limiter caps requests per visitor. The API key lives only in Cloudflare
+// Protection (D24, security check 12-02): only our website's address may call it, every request
+// needs a fresh Turnstile token issued on our site for the "transcribe" action (checked before the
+// invite code, so codes can't be guessed by script), audio type, real file signature and size are
+// checked while reading, and an optional rate limiter caps requests per visitor. The API key lives only in Cloudflare
 // secrets, never in the website or the repo.
 //
 // Settings (Cloudflare dashboard > Workers & Pages > summit-helper > Settings > Variables and Secrets):
@@ -60,31 +61,34 @@ async function handleTranscribe(request, env, origin, allowed, cors) {
     return json({ error: "The helper isn't set up yet (missing settings)." }, 500, cors);
   }
 
-  // 3. Invite code (friends test).
-  const invite = request.headers.get("X-Invite-Code") || "";
-  if (!(await sameText(invite, env.INVITE_CODE))) return json({ error: "That invite code doesn't match." }, 401, cors);
-
-  // 4. Rate limit per visitor, if the binding is set up.
+  // 3. Rate limit per visitor, if the binding is set up.
   const visitor = request.headers.get("CF-Connecting-IP") || "unknown";
   if (env.RATE_LIMITER) {
     const { success } = await env.RATE_LIMITER.limit({ key: "transcribe:" + visitor });
     if (!success) return json({ error: "Too many speeches in a short time. Wait a minute and try again." }, 429, cors);
   }
 
-  // 5. Turnstile: proves a real person on our page sent this request.
+  // 4. Turnstile first, so nobody can guess invite codes with a script: every guess costs a human check.
+  //    The token must come from our own site and from the transcribe button (hostname and action).
   const token = request.headers.get("X-Turnstile-Token") || "";
-  if (!token) return json({ error: "Please complete the check box before sending." }, 400, cors);
-  const human = await verifyTurnstile(token, env.TURNSTILE_SECRET, visitor);
+  if (!token || token.length > 2048) return json({ error: "Please complete the check box before sending." }, 400, cors);
+  const human = await verifyTurnstile(token, env.TURNSTILE_SECRET, visitor, allowedHostnames(allowed));
   if (!human) return json({ error: "The human check expired or failed. Please try again." }, 403, cors);
 
-  // 6. Audio type and size.
+  // 5. Invite code (friends test).
+  const invite = request.headers.get("X-Invite-Code") || "";
+  if (invite.length > 200 || !(await sameText(invite, env.INVITE_CODE))) return json({ error: "That invite code doesn't match." }, 401, cors);
+
+  // 6. Audio type and size. The size is enforced while reading, so a huge upload is cut off early,
+  //    and the first bytes must really look like an audio file (the declared type alone can lie).
   const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
   if (!ALLOWED_AUDIO_TYPES.includes(type)) return json({ error: "That file type isn't supported." }, 415, cors);
   const declared = Number(request.headers.get("Content-Length") || "0");
   if (declared > MAX_AUDIO_BYTES) return json({ error: "That recording is too large." }, 413, cors);
-  const audio = await request.arrayBuffer();
+  const audio = await readBodyCapped(request, MAX_AUDIO_BYTES);
+  if (audio === null) return json({ error: "That recording is too large." }, 413, cors);
   if (audio.byteLength === 0) return json({ error: "The recording was empty." }, 400, cors);
-  if (audio.byteLength > MAX_AUDIO_BYTES) return json({ error: "That recording is too large." }, 413, cors);
+  if (!looksLikeAudio(audio)) return json({ error: "That file doesn't look like a recording." }, 415, cors);
 
   // 7. Transcribe, then delete the transcript at AssemblyAI (B12: nothing kept).
   const auth = { authorization: env.ASSEMBLYAI_API_KEY };
@@ -133,6 +137,42 @@ function allowedOrigins(env) {
   return String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
 }
 
+function allowedHostnames(allowed) {
+  return allowed.map((o) => { try { return new URL(o).hostname; } catch (e) { return ""; } }).filter(Boolean);
+}
+
+// Reads the request body but stops as soon as it passes `max` bytes. Returns null if too large.
+async function readBodyCapped(request, max) {
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const parts = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) { await reader.cancel().catch(() => {}); return null; }
+    parts.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const p of parts) { out.set(p, offset); offset += p.byteLength; }
+  return out;
+}
+
+// Checks the first bytes for a real audio container: WebM/Matroska, Ogg, MP4/M4A, WAV, MP3 or AAC.
+function looksLikeAudio(b) {
+  if (b.length < 12) return false;
+  const ascii = (start, text) => [...text].every((c, i) => b[start + i] === c.charCodeAt(0));
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return true; // WebM
+  if (ascii(0, "OggS")) return true;
+  if (ascii(4, "ftyp")) return true; // MP4 / M4A
+  if (ascii(0, "RIFF") && ascii(8, "WAVE")) return true;
+  if (ascii(0, "ID3")) return true; // MP3 with tags
+  if (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return true; // MP3 or AAC frame
+  return false;
+}
+
 function corsHeaders(origin, allowed) {
   const h = { "Vary": "Origin" };
   if (allowed.includes(origin)) {
@@ -147,7 +187,7 @@ function corsHeaders(origin, allowed) {
 function json(body, status, extraHeaders) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", ...extraHeaders },
   });
 }
 
@@ -157,7 +197,7 @@ async function fetchJson(url, init) {
   return res.json();
 }
 
-async function verifyTurnstile(token, secret, remoteip) {
+async function verifyTurnstile(token, secret, remoteip, hostnames) {
   const body = new FormData();
   body.append("secret", secret);
   body.append("response", token);
@@ -165,7 +205,7 @@ async function verifyTurnstile(token, secret, remoteip) {
   try {
     const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body });
     const data = await res.json();
-    return data && data.success === true;
+    return !!data && data.success === true && hostnames.includes(data.hostname) && data.action === "transcribe";
   } catch (e) {
     return false;
   }

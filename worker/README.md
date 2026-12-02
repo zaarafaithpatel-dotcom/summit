@@ -9,10 +9,10 @@ The helper sits between the website and AssemblyAI so the API key never appears 
 `POST /transcribe` takes one recorded speech (raw audio body) and returns `{ text, words, durationSeconds, model }`, where each word is `{ text, start, end, confidence }` in milliseconds. It:
 
 1. accepts requests only from addresses in `ALLOWED_ORIGINS`
-2. checks the invite code (`X-Invite-Code` header)
-3. applies the optional rate limiter
-4. checks a fresh Turnstile token (`X-Turnstile-Token` header)
-5. accepts only audio files up to 5 MB
+2. applies the optional rate limiter
+3. checks a fresh Turnstile token (`X-Turnstile-Token` header) that was issued on our own site for the `transcribe` action. This runs before the invite code, so codes can't be guessed by a script
+4. checks the invite code (`X-Invite-Code` header)
+5. accepts only real audio files (it checks the file's first bytes, not just its label) and stops reading after 5 MB
 6. sends the audio to AssemblyAI STT-3.7 with filler words kept (`disfluencies: true`)
 7. deletes the transcript at AssemblyAI, then returns the words
 
