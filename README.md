@@ -41,7 +41,7 @@ Note: GitHub Pages sites are public. Anyone with the link can open it.
 - Lesson mode: speeches run full screen with a quit button and progress bar
 
 - 13+ age check
-- Levels 1, 2 and 3 with the agreed prep rules
+- Levels 1, 2 and 3 with the agreed prep rules (notes stay on screen while speaking on Levels 1 and 2)
 - 2 second prompt roll (skipped if the device has reduced motion on), 1 reroll
 - Prep timer with notes
 - Recording with warnings at 75s and 90s, auto-stop at 2:00, 1 restart

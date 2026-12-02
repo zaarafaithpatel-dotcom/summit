@@ -7,7 +7,7 @@
   // ---------- Settings ----------
   const LEVELS = {
     1: { name: "Level 1", prepSeconds: 60, notes: true, notesWhileSpeaking: true, followUp: false, countdown: 0 },
-    2: { name: "Level 2", prepSeconds: 30, notes: true, notesWhileSpeaking: false, followUp: true, countdown: 0 },
+    2: { name: "Level 2", prepSeconds: 30, notes: true, notesWhileSpeaking: true, followUp: true, countdown: 0 }, // founder 12-02: notes show while speaking on any level with prep
     3: { name: "Level 3", prepSeconds: 0, notes: false, notesWhileSpeaking: false, followUp: false, countdown: 5 }
   };
   const SPEECH_MAX_SECONDS = 120;      // B9: auto-stop at 2 minutes
@@ -522,7 +522,7 @@
     if (next) requestAnimationFrame(() => next.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }));
   }
 
-  const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, then a follow-up question.", 3: "No prep, a 5 second countdown." };
+  const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, notes visible, then a follow-up question.", 3: "No prep, a 5 second countdown." };
 
   document.querySelectorAll(".mountain-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
