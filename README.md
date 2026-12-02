@@ -6,10 +6,15 @@ Impromptu speaking practice. Plain HTML, CSS and JavaScript. No build step, no p
 
 | File | What it does |
 |---|---|
-| `index.html` | All screens: age check, home, prompt roll, prep, speaking, review |
+| `index.html` | All screens: age check, Path and Practice tabs, prompt roll, prep, speaking, review |
 | `styles.css` | Green palette, light and dark mode (follows the device) |
 | `prompts.js` | Draft prompt bank and Level 2 follow-up questions. Edit this to add prompts. |
-| `app.js` | Timers, recording, levels and review logic |
+| `app.js` | Tabs, lesson mode, timers, recording, levels and review logic |
+| `mountain.js` | Mountain progress: steps, base camps, snow days, the Path trail |
+| `metrics.js` | Filler, pace and pause counts from a transcript (plain code, no AI) |
+| `transcribe-test.html` | Week 2 test page: record, transcribe through the helper, see counts |
+| `e2-device-check.html` | Microphone check (E2) |
+| `worker/` | Cloudflare helper that keeps API keys secret (runs on Cloudflare, not GitHub Pages) |
 
 ## Try it on your computer
 
@@ -31,6 +36,10 @@ Note: GitHub Pages sites are public. Anyone with the link can open it.
 
 ## What works now
 
+- Path tab: the mountain as a trail of 20 steps with base camps; today's speech; streak
+- Practice tab: any level and category
+- Lesson mode: speeches run full screen with a quit button and progress bar
+
 - 13+ age check
 - Levels 1, 2 and 3 with the agreed prep rules
 - 2 second prompt roll (skipped if the device has reduced motion on), 1 reroll
@@ -43,4 +52,4 @@ Recordings stay in the browser tab and are gone when you leave. Nothing is uploa
 
 ## Not included yet
 
-Transcription, filler-word counts, AI feedback, scores, accounts and the mountain map. These need a server to keep API keys secret, which GitHub Pages can't do on its own.
+AI feedback, scores, accounts, the score ridge on the mountain, Leaderboard and Profile tabs. Transcription runs only on the test page until the helper is set up (see `worker/README.md`).

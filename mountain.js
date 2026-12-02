@@ -196,7 +196,16 @@
     container.append(scene);
     addWeather(scene, status.weather);
 
-    // Caption under the mountain
+    appendCaption(container, level, l, status);
+
+    const from = typeof options.from === "number" ? options.from : height;
+    moveMarker(marker, { x: pointX(from), y: pointY(from) }, { x: pointX(height), y: pointY(height) }, from !== height);
+  }
+
+
+  // Caption and streak lines under a mountain (shared by the slope and the path views).
+  function appendCaption(container, level, l, status) {
+    const height = status.height;
     const caption = document.createElement("p");
     caption.className = "mtn-caption";
     let text;
@@ -210,15 +219,90 @@
     if (status.weather === "storm") text += " A storm hit while you were away and you slid down" + (status.slipped ? " " + status.slipped + (status.slipped === 1 ? " step" : " steps") : "") + ". You can't fall below your last base camp.";
     caption.textContent = text;
     container.append(caption);
-
-    const streak = document.createElement("p");
-    streak.className = "mtn-streak";
-    streak.textContent = status.streak > 0 ? status.streak + (status.streak === 1 ? " day" : " days") + " in a row" : "";
-    if (streak.textContent) container.append(streak);
-
-    const from = typeof options.from === "number" ? options.from : height;
-    moveMarker(marker, { x: pointX(from), y: pointY(from) }, { x: pointX(height), y: pointY(height) }, from !== height);
   }
 
-  window.SummitMountain = { render: render, recordSpeech: recordSpeech, PEAK: PEAK, _test: { currentStatus: currentStatus, daysBetween: daysBetween, dayKey: dayKey, STORAGE_KEY: STORAGE_KEY } };
+  // Current numbers for a level, for the stats row on the Path tab.
+  function summary(level) {
+    const l = getLevel(loadAll(), level);
+    const status = currentStatus(l);
+    return { height: status.height, peak: PEAK, streak: status.streak || 0, weather: status.weather, practicedToday: l.lastDay === dayKey() };
+  }
+
+  // ---------- Path view (D25): the mountain as a vertical trail of 20 steps ----------
+  // Steps sit on a winding trail from the bottom (step 1) to the summit (step 20).
+  // Finished steps show a check, camps a tent, the next step bounces and starts a speech.
+  // The score ridge (B23) is added once AI feedback exists (D28).
+  const PATH_W = 360, PATH_H = 1700;
+  function pathPos(i) { return { x: 180 + Math.sin(i * 0.9) * 80, y: 1640 - (i - 1) * 80 }; }
+
+  const ICONS = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    tent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L12 5l9 15z"/><path d="M12 20l-3-5h6z"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>'
+  };
+
+  // opts.onStart(level): called when the next step is pressed. opts.landed: animate the newest step.
+  function renderPath(container, level, opts) {
+    const options = opts || {};
+    const l = getLevel(loadAll(), level);
+    const status = currentStatus(l);
+    const height = status.height;
+
+    container.textContent = "";
+    const scene = document.createElement("div");
+    scene.className = "mtn-scene path-scene";
+    const svg = el("svg", { viewBox: "0 0 " + PATH_W + " " + PATH_H, preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" });
+    const g = el("g", { transform: "scale(1 1.518)" });
+    g.append(
+      el("path", { class: "path-far", d: "M0 1120 L0 640 L70 520 L120 600 L200 300 L250 380 L360 180 L360 1120 Z" }),
+      el("path", { class: "path-rock", d: "M0 1120 L0 900 L90 600 L180 40 L270 560 L360 820 L360 1120 Z" }),
+      el("path", { class: "path-snow", d: "M148 140 L180 40 L212 140 L196 128 L180 146 L164 126 Z" })
+    );
+    svg.append(g);
+    const pts = [];
+    for (let i = 1; i <= PEAK; i++) { const p = pathPos(i); pts.push(p.x.toFixed(1) + "," + p.y); }
+    svg.append(el("polyline", { class: "path-trail", points: pts.join(" ") }));
+    scene.append(svg);
+
+    const list = document.createElement("ol");
+    list.className = "path-steps";
+    list.setAttribute("aria-label", "Level " + level + " mountain, step " + height + " of " + PEAK);
+    for (let i = 1; i <= PEAK; i++) {
+      const p = pathPos(i);
+      const done = i <= height, next = i === height + 1;
+      const camp = i % CAMP_EVERY === 0;
+      const li = document.createElement("li");
+      li.style.left = (p.x / PATH_W * 100) + "%";
+      li.style.top = (p.y / PATH_H * 100) + "%";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "path-node" + (done ? " is-done" : "") + (next ? " is-next" : "") + (camp ? " is-camp" : "") + (i === PEAK ? " is-peak" : "") + (done && i === height && options.landed ? " is-landed" : "");
+      btn.innerHTML = done ? (camp ? ICONS.tent : ICONS.check) : next ? "<span>" + i + "</span>" : (i === PEAK ? ICONS.flag : camp ? ICONS.tent : ICONS.lock);
+      const name = i === PEAK ? "Summit" : camp ? "Base camp " + (i / CAMP_EVERY) : "Step " + i;
+      btn.setAttribute("aria-label", name + (done ? ", finished" : next ? ", start your next speech" : ", locked"));
+      if (next && typeof options.onStart === "function") btn.addEventListener("click", () => options.onStart(level));
+      else btn.disabled = !next;
+      if (done) btn.disabled = false;
+      li.append(btn);
+      if (camp) {
+        const tag = document.createElement("span");
+        tag.className = "path-camp-label " + (p.x > 180 ? "is-left" : "is-right");
+        tag.textContent = name;
+        li.append(tag);
+      }
+      list.append(li);
+    }
+    scene.append(list);
+
+    const label = document.createElement("span");
+    label.className = "mtn-weather";
+    label.textContent = { clear: "Clear skies", snow: "Caught in the snow", storm: "Storm: you're slipping" }[status.weather];
+    scene.append(label);
+    container.append(scene);
+    addWeather(scene, status.weather);
+    appendCaption(container, level, l, status);
+  }
+
+  window.SummitMountain = { render: render, renderPath: renderPath, summary: summary, recordSpeech: recordSpeech, PEAK: PEAK, _test: { currentStatus: currentStatus, daysBetween: daysBetween, dayKey: dayKey, STORAGE_KEY: STORAGE_KEY } };
 })();

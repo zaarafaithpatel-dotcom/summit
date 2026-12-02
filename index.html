@@ -11,7 +11,25 @@
 <body>
   <header class="site-header">
     <span class="logo">SUMMIT.</span>
+    <nav class="tabbar" aria-label="Main">
+      <a class="tab" href="#path" data-tab="path">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>
+        <span>Path</span>
+      </a>
+      <a class="tab" href="#practice" data-tab="practice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span>Practice</span>
+      </a>
+    </nav>
   </header>
+
+  <!-- Lesson mode bar (D25): shown during a speech instead of the tabs -->
+  <div id="lesson-bar" class="lesson-bar" hidden>
+    <button id="quit-btn" class="quit-btn" type="button" aria-label="Quit this speech">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="lesson-progress" aria-hidden="true"><span id="lesson-progress-fill"></span></div>
+  </div>
 
   <main id="app">
     <!-- Age screen (B1: 13+ only, neutral age question) -->
@@ -28,12 +46,34 @@
       </p>
     </section>
 
-    <!-- Home: pick level and category -->
-    <section id="screen-home" class="screen" hidden>
-      <h1>Impromptu practice</h1>
-      <p class="lead">Get a random prompt, plan quickly, then speak for 60 to 90 seconds.</p>
+    <!-- Path tab (D25): the mountain is home -->
+    <section id="screen-path" class="screen" hidden>
+      <dl class="path-stats">
+        <div><dt>Day streak</dt><dd id="path-streak">0</dd></div>
+        <div><dt>Steps</dt><dd id="path-step">0 / 20</dd></div>
+        <div><dt>Today</dt><dd id="path-today">Not yet</dd></div>
+      </dl>
+      <div class="goal-card">
+        <p class="eyebrow">Today's lesson</p>
+        <p id="path-goal-note" class="goal-note"></p>
+        <button id="path-start-btn" class="btn btn-primary btn-large" type="button">Start step 1</button>
+        <p id="path-mic-error" class="notice error" role="alert" hidden></p>
+      </div>
+      <div class="mountain-chips" role="group" aria-label="Choose a mountain">
+        <button type="button" class="mountain-chip" data-level="1" aria-pressed="true">Mountain 1</button>
+        <button type="button" class="mountain-chip" data-level="2" aria-pressed="false">Mountain 2</button>
+        <button type="button" class="mountain-chip" data-level="3" aria-pressed="false">Mountain 3</button>
+      </div>
+      <h1 id="path-title">Mountain 1</h1>
+      <p id="path-subtitle" class="lead"></p>
+      <div id="path-mountain" class="path-wrap"></div>
+      <p class="fine-print">Every finished speech of 15 seconds or more is one step. Base camps every 5 steps keep your height if you miss days.</p>
+    </section>
 
-      <div id="home-mountain" class="mountain-card" aria-live="polite"></div>
+    <!-- Practice tab: pick any level and category -->
+    <section id="screen-practice" class="screen" hidden>
+      <h1>Free practice</h1>
+      <p class="lead">Pick any level and category. Each finished speech also climbs that level's mountain.</p>
 
       <fieldset class="choice-group">
         <legend>Level</legend>
@@ -118,7 +158,6 @@
     <!-- Review -->
     <section id="screen-review" class="screen" hidden>
       <h1>Nice work</h1>
-      <div id="review-mountain" class="mountain-card"></div>
       <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
       <p id="review-prompt" class="prompt-text small"></p>
       <dl class="stats">
@@ -141,9 +180,21 @@
       <label for="takeaway" class="field-label">One thing to try next time</label>
       <input id="takeaway" type="text" maxlength="200" placeholder="e.g. Say my main point in the first 10 seconds">
 
-      <button id="again-btn" class="btn btn-primary btn-large">Next prompt</button>
+      <button id="again-btn" class="btn btn-primary btn-large">Back to the mountain</button>
     </section>
   </main>
+
+  <!-- Quit confirmation (in-page, since the browser's confirm() can't be styled or trusted on every device) -->
+  <div id="quit-confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="quit-title" hidden>
+    <div class="confirm-card">
+      <h2 id="quit-title">Quit this speech?</h2>
+      <p>It won't count as a step, and the recording is deleted.</p>
+      <div class="row">
+        <button id="keep-going-btn" class="btn" type="button">Keep going</button>
+        <button id="confirm-quit-btn" class="btn btn-primary" type="button">Quit</button>
+      </div>
+    </div>
+  </div>
 
   <script src="prompts.js"></script>
   <script src="mountain.js"></script>

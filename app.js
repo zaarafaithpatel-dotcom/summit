@@ -32,8 +32,15 @@
     recorder: null,
     clips: [],          // { label, url, seconds }
     timerId: null,
-    phase: "main"       // "main" or "followUp"
+    phase: "main",      // "main" or "followUp"
+    from: "path",       // tab the current speech started from (D25)
+    session: 0,         // bumps on every start and quit, so old timers can't touch a new speech
+    pathLevel: 1,       // which mountain the Path tab shows
+    landed: false       // animate the newest step when returning to Path
   };
+  const PATH_LEVEL_KEY = "summit.pathLevel";
+  const TABS = ["path", "practice"];               // Leaderboard and Profile stay hidden until accounts (D25)
+  const LESSON_STEPS = { roll: 1, prep: 2, speak: 3, review: 4 };
 
   // ---------- Helpers ----------
   const $ = (id) => document.getElementById(id);
@@ -43,7 +50,15 @@
     document.querySelectorAll(".screen").forEach((el) => { el.hidden = true; });
     const screen = $("screen-" + name);
     screen.hidden = false;
-    if (name === "home") renderHomeMountain();
+    // Layout mode: the age gate shows nothing else, tabs show the tab bar, a speech is full screen (lesson mode).
+    const mode = name === "age" ? "gate" : LESSON_STEPS[name] ? "lesson" : "tabs";
+    document.body.dataset.mode = mode;
+    $("lesson-bar").hidden = mode !== "lesson";
+    if (LESSON_STEPS[name]) $("lesson-progress-fill").style.width = (LESSON_STEPS[name] / 4 * 100) + "%";
+    document.querySelectorAll(".tab").forEach((tab) => {
+      if (tab.dataset.tab === name) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+    });
+    if (name === "path") renderPath();
     const heading = screen.querySelector("h1, .eyebrow");
     if (heading) {
       heading.setAttribute("tabindex", "-1");
@@ -96,7 +111,7 @@
   // ---------- Age screen ----------
   function initAgeScreen() {
     const saved = safeStorageGet(AGE_KEY);
-    if (saved === "ok") { showScreen("home"); return; }
+    if (saved === "ok") { route(); return; }
 
     const select = $("birth-year");
     const thisYear = new Date().getFullYear();
@@ -114,7 +129,7 @@
       if (!year) return;
       if (thisYear - year >= MIN_AGE) {
         safeStorageSet(AGE_KEY, "ok");
-        showScreen("home");
+        route();
       } else {
         safeStorageSet(AGE_KEY, "blocked");
         $("age-form").hidden = true;
@@ -179,12 +194,18 @@
     };
   }
 
-  // ---------- Home ----------
-  $("start-btn").addEventListener("click", async () => {
-    const errorBox = $("mic-error");
+  // ---------- Starting a speech (from Path or Practice) ----------
+  $("start-btn").addEventListener("click", () => {
+    startSession(parseInt(document.querySelector('input[name="level"]:checked').value, 10), $("category").value, "practice", $("mic-error"));
+  });
+  $("path-start-btn").addEventListener("click", () => startSession(state.pathLevel, "any", "path", $("path-mic-error")));
+
+  async function startSession(level, category, from, errorBox) {
     errorBox.hidden = true;
-    state.level = parseInt(document.querySelector('input[name="level"]:checked').value, 10);
-    state.category = $("category").value;
+    state.session += 1;
+    state.level = level;
+    state.category = category;
+    state.from = from;
     state.rerollsLeft = 1;
     state.restartsLeft = 1;
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
@@ -203,7 +224,7 @@
       return;
     }
     rollPrompt();
-  });
+  }
 
   // ---------- Prompt roll ----------
   function rollPrompt() {
@@ -229,8 +250,10 @@
 
     card.classList.add("rolling");
     const start = performance.now();
+    const session = state.session;
     let last = null;
     const spin = () => {
+      if (session !== state.session) return; // the speech was quit
       const elapsed = performance.now() - start;
       if (elapsed >= ROLL_DURATION_MS) { reveal(); return; }
       last = pickRandom(pool, last);
@@ -463,33 +486,62 @@
     });
   }
 
-  // ---------- Mountain ----------
-  function selectedLevel() {
-    const checked = document.querySelector('input[name="level"]:checked');
-    return checked ? parseInt(checked.value, 10) : 1;
+  // ---------- Path tab (D25): the mountain is home ----------
+  function initialPathLevel() {
+    const saved = parseInt(safeStorageGet(PATH_LEVEL_KEY), 10);
+    if (saved >= 1 && saved <= 3) return saved;
+    if (!window.SummitMountain) return 1;
+    // Start on the first mountain that isn't finished yet.
+    for (let lv = 1; lv <= 3; lv++) if (window.SummitMountain.summary(lv).height < window.SummitMountain.PEAK) return lv;
+    return 3;
   }
 
-  function renderHomeMountain() {
+  function renderPath() {
     if (!window.SummitMountain) return;
-    window.SummitMountain.render($("home-mountain"), selectedLevel());
+    const lv = state.pathLevel;
+    const info = window.SummitMountain.summary(lv);
+    $("path-streak").textContent = info.streak;
+    $("path-step").textContent = info.height + " / " + info.peak;
+    $("path-today").textContent = info.practicedToday ? "Done" : "Not yet";
+    $("path-goal-note").textContent = info.practicedToday
+      ? "Today's speech is done. Extra speeches still climb."
+      : "One 60 to 90 second speech keeps your streak going.";
+    $("path-title").textContent = "Mountain " + lv;
+    $("path-subtitle").textContent = LEVELS[lv].name + ": " + LEVEL_BLURB[lv];
+    document.querySelectorAll(".mountain-chip").forEach((chip) => {
+      chip.setAttribute("aria-pressed", String(parseInt(chip.dataset.level, 10) === lv));
+    });
+    $("path-start-btn").textContent = info.height >= info.peak ? "Practice on this mountain" : "Start step " + (info.height + 1);
+    window.SummitMountain.renderPath($("path-mountain"), lv, {
+      landed: state.landed,
+      onStart: () => $("path-start-btn").click()
+    });
+    state.landed = false;
+    // Bring the next step into view.
+    const next = document.querySelector(".path-node.is-next") || document.querySelector(".path-node.is-done:last-of-type");
+    if (next) requestAnimationFrame(() => next.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }));
   }
 
-  document.querySelectorAll('input[name="level"]').forEach((input) => {
-    input.addEventListener("change", renderHomeMountain);
+  const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, then a follow-up question.", 3: "No prep, a 5 second countdown." };
+
+  document.querySelectorAll(".mountain-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.pathLevel = parseInt(chip.dataset.level, 10);
+      safeStorageSet(PATH_LEVEL_KEY, String(state.pathLevel));
+      renderPath();
+    });
   });
 
   // Each finished speech moves the climber one step up the mountain for that level (B20).
   function climbAfterSpeech(seconds) {
     const note = $("review-climb");
-    const box = $("review-mountain");
-    if (!window.SummitMountain) { box.textContent = ""; note.textContent = ""; return; }
+    if (!window.SummitMountain) { note.textContent = ""; return; }
     if (seconds < MIN_CLIMB_SECONDS) {
-      window.SummitMountain.render(box, state.level);
       note.textContent = "Speeches need to last at least " + MIN_CLIMB_SECONDS + " seconds to count as a step up.";
       return;
     }
     const result = window.SummitMountain.recordSpeech(state.level);
-    window.SummitMountain.render(box, state.level, { from: result.before });
+    state.landed = result.after > result.before;
     if (result.peakAlready) note.textContent = "You're already at the peak. Keep practicing to stay sharp.";
     else if (result.reachedPeak) note.textContent = "You reached the peak!";
     else if (result.reachedCamp) note.textContent = "Base camp reached! You can't slip below here.";
@@ -537,15 +589,66 @@
     });
   }
 
+  // After a speech, go back to the mountain you just climbed so you see your step land.
   $("again-btn").addEventListener("click", () => {
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
     state.clips = [];
-    showScreen("home");
+    state.session += 1;
+    state.pathLevel = state.level;
+    safeStorageSet(PATH_LEVEL_KEY, String(state.pathLevel));
+    if (location.hash === "#path") showScreen("path"); else location.hash = "path";
+  });
+
+  // ---------- Lesson mode: quitting a speech ----------
+  function inLesson() { return document.body.dataset.mode === "lesson"; }
+
+  async function quitLesson() {
+    state.session += 1;
+    clearTimer();
+    if (activeRecording) { const r = activeRecording; activeRecording = null; await r.cancel(); }
+    releaseMicrophone();
+    state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
+    state.clips = [];
+    $("quit-confirm").hidden = true;
+    route();
+  }
+
+  $("quit-btn").addEventListener("click", () => {
+    // On the review screen the speech is already finished: just leave.
+    if (!$("screen-review").hidden) { $("again-btn").click(); return; }
+    $("quit-confirm").hidden = false;
+    $("keep-going-btn").focus();
+  });
+  $("keep-going-btn").addEventListener("click", () => { $("quit-confirm").hidden = true; $("quit-btn").focus(); });
+  $("confirm-quit-btn").addEventListener("click", quitLesson);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("quit-confirm").hidden) { $("quit-confirm").hidden = true; $("quit-btn").focus(); }
+  });
+
+  // ---------- Tabs (plain #path / #practice links, so the back button works on GitHub Pages) ----------
+  function currentTab() {
+    const name = location.hash.replace("#", "");
+    return TABS.includes(name) ? name : "path";
+  }
+  function route() {
+    if (safeStorageGet(AGE_KEY) !== "ok") return;
+    showScreen(currentTab());
+  }
+  window.addEventListener("hashchange", () => {
+    if (safeStorageGet(AGE_KEY) !== "ok") return;
+    if (inLesson()) {
+      // Back button during a speech: if the speech is finished, just leave; otherwise quit it (nothing is kept).
+      if (!$("screen-review").hidden) { state.clips.forEach((clip) => URL.revokeObjectURL(clip.url)); state.clips = []; route(); }
+      else quitLesson();
+      return;
+    }
+    route();
   });
 
   // Free the mic if the user leaves mid-session.
   window.addEventListener("pagehide", releaseMicrophone);
 
   // ---------- Start ----------
+  state.pathLevel = initialPathLevel();
   initAgeScreen();
 })();
