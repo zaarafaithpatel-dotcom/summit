@@ -2,9 +2,15 @@
 (function () {
   "use strict";
 
-  const SILENCE_SECONDS = 2;   // first part of each run: room noise only
+  const READY_SECONDS = 2;     // "get ready" countdown, not measured
+  const SILENCE_SECONDS = 2;   // first measured part of each run: room noise only
   const TOTAL_SECONDS = 12;    // 2s silence + about 10s of reading
   const FRAME_MS = 50;
+  // Quiet-seconds check: a quiet room usually reads well below -45 dBFS, and
+  // room noise is steady. A loud or jumpy "quiet" stretch means someone spoke
+  // or there was sound, so the noise reading (and voice detection) is unreliable.
+  const QUIET_MAX_DB = -45;
+  const QUIET_MAX_JUMP_DB = 12;
 
   const $ = (id) => document.getElementById(id);
   const statusEl = $("status");
@@ -168,6 +174,13 @@
 
     const silence = [];
     const speech = [];
+
+    // Short countdown first, so the first measured seconds are not the click
+    // or the start of speaking.
+    for (let n = READY_SECONDS; n > 0; n--) {
+      setStatus(statusEl, "Get ready. Stay silent... " + n);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
     const start = performance.now();
 
     await new Promise((resolve) => {
@@ -178,7 +191,7 @@
         meterBar.style.width = Math.max(0, Math.min(100, (db + 70) * (100 / 70))) + "%";
         if (t < SILENCE_SECONDS) {
           silence.push(db);
-          setStatus(statusEl, "Stay quiet... " + Math.ceil(SILENCE_SECONDS - t) + "s");
+          setStatus(statusEl, "Measuring the room. Stay silent... " + Math.ceil(SILENCE_SECONDS - t) + "s");
         } else if (t < TOTAL_SECONDS) {
           speech.push(db);
           setStatus(statusEl, "Read the sentence now. " + Math.ceil(TOTAL_SECONDS - t) + "s left");
@@ -195,6 +208,10 @@
 
     const noiseSorted = silence.slice().sort((a, b) => a - b);
     const noiseFloor = percentile(noiseSorted, 50);
+    const quietJump = percentile(noiseSorted, 90) - percentile(noiseSorted, 10);
+    const quietProblem = noiseFloor > QUIET_MAX_DB
+      ? "loud"
+      : (quietJump > QUIET_MAX_JUMP_DB ? "jumpy" : "");
     // Speech frames: louder than the room by at least 10 dB.
     const voiced = speech.filter((d) => d > noiseFloor + 10).sort((a, b) => a - b);
 
@@ -203,6 +220,8 @@
       microphone: micLabel,
       settings: settings,
       noiseFloorDb: noiseFloor,
+      quietJumpDb: quietJump,
+      quietProblem: quietProblem,
       speechMedianDb: percentile(voiced, 50),
       speechP90Db: percentile(voiced, 90),
       speechSpreadDb: percentile(voiced, 90) - percentile(voiced, 10),
@@ -224,6 +243,8 @@
       lines.push("  Microphone: " + r.microphone);
       lines.push("  Settings reported: " + JSON.stringify(r.settings));
       lines.push("  Room noise (median): " + fmt(r.noiseFloorDb) + " dBFS");
+      lines.push("  Quiet seconds range (p90 - p10): " + fmt(r.quietJumpDb) + " dB");
+      if (r.quietProblem) lines.push("  WARNING: the quiet seconds were not quiet (" + (r.quietProblem === "loud" ? "room noise above " + QUIET_MAX_DB + " dBFS" : "level jumped " + fmt(r.quietJumpDb) + " dB") + "). The numbers below are not reliable. Repeat this test and stay fully silent until it says read.");
       lines.push("  Speech level (median): " + fmt(r.speechMedianDb) + " dBFS");
       lines.push("  Speech level (90th pct): " + fmt(r.speechP90Db) + " dBFS");
       lines.push("  Speech minus noise: " + fmt(r.speechMedianDb - r.noiseFloorDb) + " dB");
@@ -243,7 +264,11 @@
     if (result) {
       runs.push(result);
       render();
-      setStatus(statusEl, processingOn ? "Test 1 done. Now run test 2." : "Both tests done. Copy the results and paste them into the E2 log.");
+      if (result.quietProblem) {
+        setStatus(statusEl, "The quiet seconds were not quiet, so this result is not reliable. Run the same test again and stay fully silent until it says read.", true);
+      } else {
+        setStatus(statusEl, processingOn ? "Test 1 done. Now run test 2." : "Both tests done. Copy the results and paste them into the E2 log.");
+      }
     }
     busy = false;
     micSelect.disabled = false;
