@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="stylesheet" href="styles.css?v=2026-12-02c">
+  <link rel="stylesheet" href="styles.css?v=2026-12-03a">
 </head>
 <body>
   <header class="site-header">
@@ -58,8 +58,13 @@
       </dl>
       <div class="goal-card">
         <p class="eyebrow">Today's lesson</p>
+        <ul class="lesson-checks" aria-label="Today's lesson">
+          <li id="check-speech"><span class="check-box" aria-hidden="true"></span>Speech</li>
+          <li id="check-drill"><span class="check-box" aria-hidden="true"></span>Cut the ums drill</li>
+        </ul>
         <p id="path-goal-note" class="goal-note"></p>
         <button id="path-start-btn" class="btn btn-primary btn-large" type="button">Start step 1</button>
+        <button id="path-drill-btn" class="btn btn-large drill-btn" type="button">Cut the ums drill (30s)</button>
         <p id="path-mic-error" class="notice error" role="alert" hidden></p>
       </div>
       <div class="mountain-chips" role="group" aria-label="Choose a mountain">
@@ -108,6 +113,57 @@
       <button id="start-btn" class="btn btn-primary btn-large">Start</button>
       <p id="mic-error" class="notice error" role="alert" hidden></p>
       <p class="fine-print">Your recording stays in this browser tab and is deleted when you leave. Nothing is uploaded.</p>
+
+      <h2 class="drill-heading">Drills</h2>
+      <p class="lead">Short reps on one skill.</p>
+      <button id="practice-drill-btn" class="btn btn-large drill-btn" type="button">Cut the ums (30s)</button>
+      <p id="practice-drill-error" class="notice error" role="alert" hidden></p>
+    </section>
+
+    <!-- Drill: Cut the ums (D27, D34). Simple version: the user counts their own ums until AI checks arrive in week 3. -->
+    <section id="screen-drill-intro" class="screen" hidden>
+      <p class="eyebrow">Drill: Cut the ums</p>
+      <h1>Pause instead of saying "um"</h1>
+      <p class="lead">When you feel an "um" coming, close your mouth and pause for a beat. A short silence sounds calm. An "um" sounds like you lost your place.</p>
+      <p class="field-label">Your mini prompt</p>
+      <div class="prompt-card"><p id="drill-prompt" class="prompt-text small"></p></div>
+      <p class="fine-print">30 seconds, no prep. Speak until the timer ends.</p>
+      <button id="drill-go-btn" class="btn btn-primary btn-large" type="button">Start the drill</button>
+    </section>
+
+    <section id="screen-drill-speak" class="screen" hidden>
+      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="drill-speak-label">Get ready</span></p>
+      <p id="drill-speak-prompt" class="prompt-text small"></p>
+      <div id="drill-countdown" class="countdown" aria-live="assertive"></div>
+      <div id="drill-timer" class="timer" hidden>0:30</div>
+      <div class="progress" aria-hidden="true"><div id="drill-bar" class="progress-bar"></div></div>
+      <p id="drill-status" class="status" aria-live="polite">Remember: pause, don't um.</p>
+      <div class="row">
+        <button id="drill-stop-btn" class="btn btn-primary" type="button" disabled>Finish early</button>
+      </div>
+    </section>
+
+    <section id="screen-drill-review" class="screen" hidden>
+      <p class="eyebrow">Drill: Cut the ums</p>
+      <h1 id="drill-review-title">Count your ums</h1>
+      <p class="lead">Listen back once and count every "um", "uh" and "er" you hear.</p>
+      <div id="drill-audio" class="stack"></div>
+      <div id="drill-count-wrap">
+        <label for="drill-count" class="field-label">How many did you hear?</label>
+        <div class="stepper">
+          <button id="drill-minus" class="btn" type="button" aria-label="One fewer">&minus;</button>
+          <input id="drill-count" type="number" inputmode="numeric" min="0" max="50" value="0">
+          <button id="drill-plus" class="btn" type="button" aria-label="One more">+</button>
+        </div>
+        <p id="drill-last" class="fine-print"></p>
+        <div class="row">
+          <button id="drill-retry-btn" class="btn" type="button">Try again</button>
+          <button id="drill-save-btn" class="btn btn-primary" type="button">Save count</button>
+        </div>
+      </div>
+      <p id="drill-result" class="climb-note" role="status" aria-live="polite" hidden></p>
+      <p class="fine-print">Automatic counting is coming soon. Your recording stays in this tab and is deleted when you leave.</p>
+      <button id="drill-done-btn" class="btn btn-primary btn-large" type="button" hidden>Back to the mountain</button>
     </section>
 
     <!-- Prompt roll -->
@@ -207,8 +263,8 @@
     </div>
   </div>
 
-  <script src="prompts.js?v=2026-12-02c"></script>
-  <script src="mountain.js?v=2026-12-02c"></script>
-  <script src="app.js?v=2026-12-02c"></script>
+  <script src="prompts.js?v=2026-12-03a"></script>
+  <script src="mountain.js?v=2026-12-03a"></script>
+  <script src="app.js?v=2026-12-03a"></script>
 </body>
 </html>

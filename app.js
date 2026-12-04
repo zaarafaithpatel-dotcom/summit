@@ -40,7 +40,8 @@
   };
   const PATH_LEVEL_KEY = "summit.pathLevel";
   const TABS = ["path", "practice"];               // Leaderboard and Profile stay hidden until accounts (D25)
-  const LESSON_STEPS = { roll: 1, prep: 2, speak: 3, review: 4 };
+  // Progress bar position (out of 4) for each full-screen lesson step, speeches and the drill.
+  const LESSON_STEPS = { roll: 1, prep: 2, speak: 3, review: 4, "drill-intro": 1, "drill-speak": 2.5, "drill-review": 4 };
 
   // ---------- Helpers ----------
   const $ = (id) => document.getElementById(id);
@@ -500,12 +501,21 @@
     if (!window.SummitMountain) return;
     const lv = state.pathLevel;
     const info = window.SummitMountain.summary(lv);
+    const drillDone = drillDoneToday();
+    const speechDone = speechDoneToday();
     $("path-streak").textContent = info.streak;
     $("path-step").textContent = info.height + " / " + info.peak;
-    $("path-today").textContent = info.practicedToday ? "Done" : "Not yet";
-    $("path-goal-note").textContent = info.practicedToday
-      ? "Today's speech is done. Extra speeches still climb."
-      : "One 60 to 90 second speech keeps your streak going.";
+    $("path-today").textContent = speechDone && drillDone ? "Done" : speechDone || drillDone ? "Half done" : "Not yet";
+    $("check-speech").classList.toggle("is-done", speechDone);
+    $("check-drill").classList.toggle("is-done", drillDone);
+    $("path-goal-note").textContent = speechDone && drillDone
+      ? "Today's lesson is done. Extra speeches still climb."
+      : speechDone
+        ? "Speech done. Finish today's lesson with the 30-second drill."
+        : "One 60 to 90 second speech keeps your streak going, then a 30-second drill.";
+    // After the speech, the drill becomes the main button.
+    $("path-drill-btn").classList.toggle("btn-primary", speechDone && !drillDone);
+    $("path-start-btn").classList.toggle("btn-primary", !(speechDone && !drillDone));
     $("path-title").textContent = "Mountain " + lv;
     $("path-subtitle").textContent = LEVELS[lv].name + ": " + LEVEL_BLURB[lv];
     document.querySelectorAll(".mountain-chip").forEach((chip) => {
@@ -599,6 +609,192 @@
     if (location.hash === "#path") showScreen("path"); else location.hash = "path";
   });
 
+  // ---------- Drill: Cut the ums (D27, D34) ----------
+  // Simple version approved Dec 3: 30 seconds on a mini prompt, then the user counts their own ums.
+  // AI counting replaces the self-count in week 3 (D30). The drill completes today's lesson;
+  // only speeches move the climber up the mountain.
+  const DRILL_SECONDS = 30;
+  const DRILL_COUNTDOWN = 3;
+  const DRILL_KEY = "summit.drill";
+  const DRILL_PROMPTS = [
+    "Describe the best meal you have ever eaten.",
+    "Explain how to make your favorite snack.",
+    "Describe your morning routine.",
+    "Talk about a place you would love to visit.",
+    "Explain the rules of a game you like.",
+    "Describe your favorite room in your home.",
+    "Talk about a show or movie you would recommend.",
+    "Describe a perfect weekend.",
+    "Explain why your favorite season is the best.",
+    "Talk about a skill you would like to learn.",
+    "Describe a teacher or coach who helped you.",
+    "Explain how you would spend a free afternoon."
+  ];
+  let drillPrompt = null;
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function loadDrillLog() {
+    try {
+      const data = JSON.parse(safeStorageGet(DRILL_KEY) || "{}");
+      return { history: Array.isArray(data.history) ? data.history.slice(-30) : [] };
+    } catch (e) { return { history: [] }; }
+  }
+  // A speech on any mountain counts toward today's lesson.
+  function speechDoneToday() {
+    if (!window.SummitMountain) return false;
+    return [1, 2, 3].some((lv) => window.SummitMountain.summary(lv).practicedToday);
+  }
+  function drillDoneToday() {
+    const log = loadDrillLog();
+    return log.history.some((h) => h && h.d === todayKey());
+  }
+
+  async function startDrill(errorBox) {
+    errorBox.hidden = true;
+    state.session += 1;
+    state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
+    state.clips = [];
+    try {
+      state.stream = await getMicrophone();
+    } catch (error) {
+      errorBox.textContent = error.message === "unsupported"
+        ? "This browser can't record audio. Try a recent version of Chrome, Safari, Edge or Firefox."
+        : micErrorMessage(error);
+      errorBox.hidden = false;
+      return;
+    }
+    drillPrompt = pickRandom(DRILL_PROMPTS, drillPrompt);
+    showScreen("drill-intro");
+    $("drill-prompt").textContent = drillPrompt;
+  }
+
+  $("path-drill-btn").addEventListener("click", () => startDrill($("path-mic-error")));
+  $("practice-drill-btn").addEventListener("click", () => startDrill($("practice-drill-error")));
+  $("drill-go-btn").addEventListener("click", runDrill);
+
+  function runDrill() {
+    showScreen("drill-speak");
+    $("drill-speak-prompt").textContent = drillPrompt;
+    $("drill-speak-label").textContent = "Get ready";
+    const countdownEl = $("drill-countdown");
+    const timerEl = $("drill-timer");
+    const bar = $("drill-bar");
+    const status = $("drill-status");
+    const stopBtn = $("drill-stop-btn");
+    countdownEl.hidden = false;
+    timerEl.hidden = true;
+    bar.style.width = "0%";
+    stopBtn.disabled = true;
+    status.textContent = "Remember: pause, don't um.";
+
+    runTimer((elapsed) => {
+      const left = Math.ceil(DRILL_COUNTDOWN - elapsed);
+      countdownEl.textContent = left > 0 ? String(left) : "Go";
+      if (elapsed >= DRILL_COUNTDOWN) {
+        clearTimer();
+        countdownEl.hidden = true;
+        timerEl.hidden = false;
+        stopBtn.disabled = false;
+        $("drill-speak-label").textContent = "Recording";
+        activeRecording = startRecording();
+        runTimer((t) => {
+          speechSeconds = t;
+          timerEl.textContent = formatTime(Math.ceil(DRILL_SECONDS - t));
+          bar.style.width = Math.min(100, (t / DRILL_SECONDS) * 100) + "%";
+          if (t >= DRILL_SECONDS) finishDrill();
+        });
+      }
+    });
+  }
+
+  async function finishDrill() {
+    clearTimer();
+    if (!activeRecording) return;
+    const recording = activeRecording;
+    activeRecording = null;
+    const seconds = speechSeconds;
+    const blob = await recording.stop();
+    state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
+    state.clips = blob && blob.size > 0 ? [{ label: "Your drill", url: URL.createObjectURL(blob), seconds }] : [];
+    showDrillReview();
+  }
+  $("drill-stop-btn").addEventListener("click", finishDrill);
+
+  function showDrillReview() {
+    showScreen("drill-review");
+    $("drill-review-title").textContent = "Count your ums";
+    $("drill-count-wrap").hidden = false;
+    $("drill-result").hidden = true;
+    $("drill-done-btn").hidden = true;
+    $("drill-count").value = "0";
+    const history = loadDrillLog().history;
+    const last = history[history.length - 1];
+    $("drill-last").textContent = last ? "Last drill: " + last.c + (last.c === 1 ? " um." : " ums.") : "This is your first drill, so it sets your starting point.";
+
+    const wrap = $("drill-audio");
+    wrap.textContent = "";
+    if (!state.clips.length) { wrap.textContent = "No audio was captured. Check your microphone and try again."; return; }
+    const clip = state.clips[0];
+    const label = document.createElement("p");
+    label.className = "field-label";
+    label.textContent = clip.label + " (" + formatTime(clip.seconds) + ")";
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.src = clip.url;
+    wrap.append(label, audio);
+  }
+
+  function readCount() {
+    const n = parseInt($("drill-count").value, 10);
+    return Number.isFinite(n) ? Math.min(50, Math.max(0, n)) : 0;
+  }
+  $("drill-minus").addEventListener("click", () => { $("drill-count").value = String(Math.max(0, readCount() - 1)); });
+  $("drill-plus").addEventListener("click", () => { $("drill-count").value = String(Math.min(50, readCount() + 1)); });
+
+  $("drill-retry-btn").addEventListener("click", async () => {
+    state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
+    state.clips = [];
+    if (!state.stream) {
+      try { state.stream = await getMicrophone(); } catch (e) { $("drill-last").textContent = micErrorMessage(e); return; }
+    }
+    drillPrompt = pickRandom(DRILL_PROMPTS, drillPrompt);
+    showScreen("drill-intro");
+    $("drill-prompt").textContent = drillPrompt;
+  });
+
+  $("drill-save-btn").addEventListener("click", () => {
+    const count = readCount();
+    const log = loadDrillLog();
+    const last = log.history[log.history.length - 1];
+    const firstToday = !log.history.some((h) => h && h.d === todayKey());
+    log.history.push({ d: todayKey(), c: count });
+    safeStorageSet(DRILL_KEY, JSON.stringify({ history: log.history.slice(-30) }));
+    releaseMicrophone();
+
+    let message;
+    if (!last) message = count + (count === 1 ? " um" : " ums") + " is your starting point. Beat it next time.";
+    else if (count < last.c) message = "Down from " + last.c + " to " + count + ". Those pauses are working.";
+    else if (count === last.c) message = "Same as last time (" + count + "). Try pausing right after \"and\" next time.";
+    else message = count + " this time, " + last.c + " last time. Tough prompt. Try one silent pause before each new idea.";
+
+    $("drill-review-title").textContent = firstToday && speechDoneToday() ? "Lesson complete" : "Drill done";
+    $("drill-result").textContent = message;
+    $("drill-result").hidden = false;
+    $("drill-count-wrap").hidden = true;
+    $("drill-done-btn").hidden = false;
+    $("drill-done-btn").focus();
+  });
+
+  $("drill-done-btn").addEventListener("click", () => {
+    state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
+    state.clips = [];
+    state.session += 1;
+    if (location.hash === "#path") showScreen("path"); else location.hash = "path";
+  });
+
   // ---------- Lesson mode: quitting a speech ----------
   function inLesson() { return document.body.dataset.mode === "lesson"; }
 
@@ -614,8 +810,9 @@
   }
 
   $("quit-btn").addEventListener("click", () => {
-    // On the review screen the speech is already finished: just leave.
+    // On a review screen the speech or drill is already finished: just leave.
     if (!$("screen-review").hidden) { $("again-btn").click(); return; }
+    if (!$("screen-drill-review").hidden) { quitLesson(); return; }
     $("quit-confirm").hidden = false;
     $("keep-going-btn").focus();
   });
