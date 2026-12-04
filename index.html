@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="stylesheet" href="styles.css?v=2026-12-03b">
+  <link rel="stylesheet" href="styles.css?v=2026-12-04a">
 </head>
 <body>
   <header class="site-header">
@@ -166,6 +166,35 @@
       <button id="drill-done-btn" class="btn btn-primary btn-large" type="button" hidden>Back to the mountain</button>
     </section>
 
+    <!-- Lesson complete: shown once both parts of today's lesson (speech + drill) are done -->
+    <section id="screen-lesson-done" class="screen" hidden>
+      <div class="done-hero">
+        <p class="eyebrow">Today's lesson</p>
+        <h1 id="done-title" class="done-title">Lesson complete</h1>
+        <p id="done-sub" class="lead">Speech and drill done. That's a full day of practice.</p>
+      </div>
+      <div class="done-tiles">
+        <div class="done-tile">
+          <p class="done-label">Steps</p>
+          <p id="done-steps" class="done-value"></p>
+          <p id="done-steps-note" class="done-note"></p>
+        </div>
+        <div class="done-tile">
+          <p class="done-label">Spoken today</p>
+          <p id="done-spoken" class="done-value"></p>
+          <p class="done-note">Speech + drill</p>
+        </div>
+        <div class="done-tile">
+          <p class="done-label">Ums in the drill</p>
+          <p id="done-ums" class="done-value"></p>
+          <p id="done-ums-note" class="done-note"></p>
+        </div>
+      </div>
+      <p id="done-streak" class="climb-note"></p>
+      <p class="fine-print">Scores arrive with AI feedback, labeled as test scores at first.</p>
+      <button id="done-btn" class="btn btn-primary btn-large" type="button">Back to the mountain</button>
+    </section>
+
     <!-- Prompt roll -->
     <section id="screen-roll" class="screen" hidden>
       <p class="eyebrow">Your prompt</p>
@@ -263,8 +292,8 @@
     </div>
   </div>
 
-  <script src="prompts.js?v=2026-12-03a"></script>
-  <script src="mountain.js?v=2026-12-03a"></script>
-  <script src="app.js?v=2026-12-03a"></script>
+  <script src="prompts.js?v=2026-12-04a"></script>
+  <script src="mountain.js?v=2026-12-04a"></script>
+  <script src="app.js?v=2026-12-04a"></script>
 </body>
 </html>

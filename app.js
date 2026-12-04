@@ -36,12 +36,13 @@
     from: "path",       // tab the current speech started from (D25)
     session: 0,         // bumps on every start and quit, so old timers can't touch a new speech
     pathLevel: 1,       // which mountain the Path tab shows
-    landed: false       // animate the newest step when returning to Path
+    landed: false,      // animate the newest step when returning to Path
+    lessonJustDone: false // this speech or drill just finished today's lesson: show the summary next
   };
   const PATH_LEVEL_KEY = "summit.pathLevel";
   const TABS = ["path", "practice"];               // Leaderboard and Profile stay hidden until accounts (D25)
   // Progress bar position (out of 4) for each full-screen lesson step, speeches and the drill.
-  const LESSON_STEPS = { roll: 1, prep: 2, speak: 3, review: 4, "drill-intro": 1, "drill-speak": 2.5, "drill-review": 4 };
+  const LESSON_STEPS = { roll: 1, prep: 2, speak: 3, review: 4, "drill-intro": 1, "drill-speak": 2.5, "drill-review": 4, "lesson-done": 4 };
 
   // ---------- Helpers ----------
   const $ = (id) => document.getElementById(id);
@@ -569,7 +570,12 @@
     const main = state.clips.find((c) => c.label === "Your speech");
     const seconds = main ? main.seconds : 0;
     $("review-length").textContent = formatTime(seconds);
+    const lessonWasDone = speechDoneToday() && drillDoneToday();
+    addSpokenToday(state.clips.reduce((sum, c) => sum + (c.seconds || 0), 0));
     climbAfterSpeech(seconds);
+    // If the drill was already done today and this speech finishes the lesson, the button leads to the summary.
+    state.lessonJustDone = !lessonWasDone && speechDoneToday() && drillDoneToday();
+    $("again-btn").textContent = state.lessonJustDone ? "Continue" : "Back to the mountain";
 
     const note = $("review-length-note");
     if (seconds < TARGET_MIN) {
@@ -606,6 +612,7 @@
     state.session += 1;
     state.pathLevel = state.level;
     safeStorageSet(PATH_LEVEL_KEY, String(state.pathLevel));
+    if (state.lessonJustDone) { state.lessonJustDone = false; showLessonDone(); return; }
     if (location.hash === "#path") showScreen("path"); else location.hash = "path";
   });
 
@@ -772,6 +779,7 @@
     const firstToday = !log.history.some((h) => h && h.d === todayKey());
     log.history.push({ d: todayKey(), c: count });
     safeStorageSet(DRILL_KEY, JSON.stringify({ history: log.history.slice(-30) }));
+    if (state.clips[0]) addSpokenToday(state.clips[0].seconds || 0);
     releaseMicrophone();
 
     let message;
@@ -780,7 +788,9 @@
     else if (count === last.c) message = "Same as last time (" + count + "). Try pausing right after \"and\" next time.";
     else message = count + " this time, " + last.c + " last time. Tough prompt. Try one silent pause before each new idea.";
 
-    $("drill-review-title").textContent = firstToday && speechDoneToday() ? "Lesson complete" : "Drill done";
+    state.lessonJustDone = firstToday && speechDoneToday();
+    $("drill-review-title").textContent = "Drill done";
+    $("drill-done-btn").textContent = state.lessonJustDone ? "Continue" : "Back to the mountain";
     $("drill-result").textContent = message;
     $("drill-result").hidden = false;
     $("drill-count-wrap").hidden = true;
@@ -792,6 +802,45 @@
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
     state.clips = [];
     state.session += 1;
+    if (state.lessonJustDone) { state.lessonJustDone = false; showLessonDone(); return; }
+    if (location.hash === "#path") showScreen("path"); else location.hash = "path";
+  });
+
+  // ---------- Lesson complete (speech + drill done today) ----------
+  // Time spoken today is kept as one small {d, s} record: the date and total seconds. No audio is stored.
+  const SPOKEN_KEY = "summit.spoken";
+  function spokenToday() {
+    try {
+      const data = JSON.parse(safeStorageGet(SPOKEN_KEY) || "{}");
+      return data.d === todayKey() && Number.isFinite(data.s) ? data.s : 0;
+    } catch (e) { return 0; }
+  }
+  function addSpokenToday(seconds) {
+    const add = Math.max(0, Math.round(seconds || 0));
+    safeStorageSet(SPOKEN_KEY, JSON.stringify({ d: todayKey(), s: spokenToday() + add }));
+  }
+
+  function showLessonDone() {
+    showScreen("lesson-done");
+    const lv = state.pathLevel;
+    const info = window.SummitMountain ? window.SummitMountain.summary(lv) : { height: 0, peak: 20, streak: 0 };
+    $("done-steps").textContent = info.height + " / " + info.peak;
+    $("done-steps-note").textContent = "Mountain " + lv;
+    $("done-spoken").textContent = formatTime(spokenToday());
+    // Today's first drill (the lesson drill) compared with the drill before it.
+    const all = loadDrillLog().history;
+    const firstIndex = all.findIndex((h) => h && h.d === todayKey());
+    const todayFirst = firstIndex >= 0 ? all[firstIndex] : null;
+    const before = firstIndex > 0 ? all[firstIndex - 1] : null;
+    $("done-ums").textContent = todayFirst ? String(todayFirst.c) : "-";
+    $("done-ums-note").textContent = !todayFirst ? "" : !before ? "Your starting point"
+      : todayFirst.c < before.c ? "Down from " + before.c : todayFirst.c === before.c ? "Same as last time" : "Last time: " + before.c;
+    $("done-streak").textContent = info.streak > 1 ? info.streak + " days in a row on this mountain." : "Day 1 of your streak. Come back tomorrow to keep it going.";
+    const hero = document.querySelector(".done-hero");
+    hero.classList.remove("is-celebrating");
+    if (!reducedMotion) { void hero.offsetWidth; hero.classList.add("is-celebrating"); }
+  }
+  $("done-btn").addEventListener("click", () => {
     if (location.hash === "#path") showScreen("path"); else location.hash = "path";
   });
 
@@ -812,7 +861,7 @@
   $("quit-btn").addEventListener("click", () => {
     // On a review screen the speech or drill is already finished: just leave.
     if (!$("screen-review").hidden) { $("again-btn").click(); return; }
-    if (!$("screen-drill-review").hidden) { quitLesson(); return; }
+    if (!$("screen-drill-review").hidden || !$("screen-lesson-done").hidden) { quitLesson(); return; }
     $("quit-confirm").hidden = false;
     $("keep-going-btn").focus();
   });
@@ -835,7 +884,7 @@
     if (safeStorageGet(AGE_KEY) !== "ok") return;
     if (inLesson()) {
       // Back button during a speech: if the speech is finished, just leave; otherwise quit it (nothing is kept).
-      if (!$("screen-review").hidden) { state.clips.forEach((clip) => URL.revokeObjectURL(clip.url)); state.clips = []; route(); }
+      if (!$("screen-review").hidden || !$("screen-lesson-done").hidden) { state.clips.forEach((clip) => URL.revokeObjectURL(clip.url)); state.clips = []; route(); }
       else quitLesson();
       return;
     }
