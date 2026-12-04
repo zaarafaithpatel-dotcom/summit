@@ -427,9 +427,10 @@ body[data-mode="lesson"] .site-header { display: none; }
   .path-stats dd { font-size: 1.4rem; }
 }
 
-/* Tablets in landscape and up: Path shows the trail beside the stats and today's lesson. */
-@media (min-width: 820px) {
-  .path-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 2rem; align-items: start; }
+/* Wide screens: Path shows the trail beside the stats and today's lesson.
+   Below 1120px the two stack, because side by side the trail got too narrow (about 210 to 240px) and its steps overlapped. */
+@media (min-width: 1120px) {
+  .path-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; align-items: start; }
   .path-side { grid-column: 2; grid-row: 1; position: sticky; top: 1.5rem; }
   .path-main { grid-column: 1; grid-row: 1; min-width: 0; }
   .path-side .mountain-chips { flex-wrap: wrap; }
@@ -461,7 +462,6 @@ body[data-mode="lesson"] .site-header { display: none; }
   body[data-mode="tabs"] .tabbar { flex-direction: column; gap: 0.4rem; }
   body[data-mode="tabs"] .tab { padding: 0.65rem 0.8rem; font-size: 1.02rem; }
   body[data-mode="tabs"] main { grid-column: 2; grid-row: 1; width: 100%; max-width: 1080px; padding: 2rem 2.5rem 3rem; margin: 0 auto; }
-  .path-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 3rem; }
   #screen-practice { max-width: 820px; }
 }
 @media (min-width: 1024px) { .path-scene { max-width: 440px; } }
