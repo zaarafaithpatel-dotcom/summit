@@ -548,8 +548,12 @@
     const info = window.SummitMountain.summary(lv);
     const drillDone = drillDoneToday();
     const speechDone = speechDoneToday();
-    $("path-streak").textContent = info.streak;
+    $("path-streak").textContent = info.streak + (info.streak === 1 ? " day" : " days");
     $("path-step").textContent = info.height + " / " + info.peak;
+    $("path-step-label").textContent = "Steps on Mountain " + lv;
+    const weekSeconds = spokenThisWeek();
+    $("path-minutes").textContent = formatMinutes(weekSeconds) + " / " + WEEKLY_GOAL_MINUTES + " min";
+    $("path-minutes-meter").style.width = Math.min(100, weekSeconds / (WEEKLY_GOAL_MINUTES * 60) * 100) + "%";
     $("path-today").textContent = speechDone && drillDone ? "Done" : speechDone || drillDone ? "Half done" : "Not yet";
     $("check-speech").classList.toggle("is-done", speechDone);
     $("check-drill").classList.toggle("is-done", drillDone);
@@ -572,9 +576,6 @@
       onStart: () => $("path-start-btn").click()
     });
     state.landed = false;
-    // Bring the next step into view.
-    const next = document.querySelector(".path-node.is-next") || document.querySelector(".path-node.is-done:last-of-type");
-    if (next) requestAnimationFrame(() => next.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }));
   }
 
   const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, notes visible, then a follow-up question.", 3: "No prep, a 5 second countdown." };
@@ -852,16 +853,49 @@
 
   // ---------- Lesson complete (speech + drill done today) ----------
   // Time spoken today is kept as one small {d, s} record: the date and total seconds. No audio is stored.
+  // Seconds spoken per day for the last 14 days ({days: {"2026-12-05": 95}}): only dates and totals, no audio.
+  // Older saves used {d, s} for today only; they are read as one day.
   const SPOKEN_KEY = "summit.spoken";
-  function spokenToday() {
+  const WEEKLY_GOAL_MINUTES = 5;        // Path v2 weekly goal (Claude's assumption from the Dec 3 prototype)
+  function loadSpoken() {
     try {
       const data = JSON.parse(safeStorageGet(SPOKEN_KEY) || "{}");
-      return data.d === todayKey() && Number.isFinite(data.s) ? data.s : 0;
-    } catch (e) { return 0; }
+      const days = {};
+      if (data && data.days && typeof data.days === "object") {
+        Object.keys(data.days).forEach((k) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(data.days[k])) days[k] = Math.max(0, data.days[k]); });
+      } else if (data && typeof data.d === "string" && Number.isFinite(data.s)) days[data.d] = Math.max(0, data.s);
+      return days;
+    } catch (e) { return {}; }
+  }
+  function dayKeyOf(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+  function spokenToday() { return loadSpoken()[todayKey()] || 0; }
+  // This week runs Monday to Sunday in the user's time zone.
+  function spokenThisWeek() {
+    const days = loadSpoken();
+    const d = new Date();
+    const sinceMonday = (d.getDay() + 6) % 7;
+    let total = 0;
+    for (let i = 0; i <= sinceMonday; i++) {
+      const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
+      total += days[dayKeyOf(day)] || 0;
+    }
+    return total;
+  }
+  function formatMinutes(seconds) {
+    const m = seconds / 60;
+    return m < 10 && m % 1 !== 0 ? m.toFixed(1).replace(/\.0$/, "") : String(Math.round(m));
   }
   function addSpokenToday(seconds) {
     const add = Math.max(0, Math.round(seconds || 0));
-    safeStorageSet(SPOKEN_KEY, JSON.stringify({ d: todayKey(), s: spokenToday() + add }));
+    const days = loadSpoken();
+    const today = todayKey();
+    days[today] = (days[today] || 0) + add;
+    // Keep two weeks only.
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 14);
+    Object.keys(days).forEach((k) => { if (k < dayKeyOf(cutoff)) delete days[k]; });
+    safeStorageSet(SPOKEN_KEY, JSON.stringify({ days: days }));
   }
 
   function showLessonDone() {

@@ -228,12 +228,14 @@
     return { height: status.height, peak: PEAK, streak: status.streak || 0, weather: status.weather, practicedToday: l.lastDay === dayKey() };
   }
 
-  // ---------- Path view (D25): the mountain as a vertical trail of 20 steps ----------
-  // Steps sit on a winding trail from the bottom (step 1) to the summit (step 20).
-  // Finished steps show a check, camps a tent, the next step bounces and starts a speech.
+  // ---------- Path view v2 (Dec 5): a chunky mountain climbed left to right ----------
+  // 20 steps rise from the bottom left to the summit at the right; base camps every 5 steps.
+  // On narrow screens the mountain scrolls sideways and opens centred on the next step.
   // The score ridge (B23) is added once AI feedback exists (D28).
-  const PATH_W = 360, PATH_H = 1700;
-  function pathPos(i) { return { x: 180 + Math.sin(i * 0.9) * 80, y: 1640 - (i - 1) * 80 }; }
+  const STAGE_W = 1500, STAGE_H = 360;
+  function pathPos(i) { // i = 1..20 steps, 21 = summit flag
+    return { x: 70 + (i - 1) * 68, y: Math.round(300 - (i - 1) * 11.5 + (i % 2 ? -14 : 14)) };
+  }
 
   const ICONS = {
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
@@ -250,31 +252,39 @@
     const height = status.height;
 
     container.textContent = "";
+    const frame = document.createElement("div");
+    frame.className = "path-frame";
+    const scroller = document.createElement("div");
+    scroller.className = "path-scroller";
+    scroller.tabIndex = 0;
+    scroller.setAttribute("aria-label", "Mountain " + level + ". Scroll sideways to see the whole climb.");
     const scene = document.createElement("div");
-    scene.className = "mtn-scene path-scene";
-    const svg = el("svg", { viewBox: "0 0 " + PATH_W + " " + PATH_H, preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" });
-    const g = el("g", { transform: "scale(1 1.518)" });
-    g.append(
-      el("path", { class: "path-far", d: "M0 1120 L0 640 L70 520 L120 600 L200 300 L250 380 L360 180 L360 1120 Z" }),
-      el("path", { class: "path-rock", d: "M0 1120 L0 900 L90 600 L180 40 L270 560 L360 820 L360 1120 Z" }),
-      el("path", { class: "path-snow", d: "M148 140 L180 40 L212 140 L196 128 L180 146 L164 126 Z" })
-    );
-    svg.append(g);
+    scene.className = "mtn-scene path-stage";
+
     const pts = [];
-    for (let i = 1; i <= PEAK; i++) { const p = pathPos(i); pts.push(p.x.toFixed(1) + "," + p.y); }
-    svg.append(el("polyline", { class: "path-trail", points: pts.join(" ") }));
+    for (let i = 1; i <= PEAK + 1; i++) pts.push(pathPos(i));
+    const summit = pts[PEAK];
+    const ridge = "M0 " + STAGE_H + " L0 330 " + pts.map((p) => "L" + p.x + " " + (p.y + 34)).join(" ") + " L" + STAGE_W + " 60 L" + STAGE_W + " " + STAGE_H + " Z";
+    const svg = el("svg", { class: "path-bg", width: STAGE_W, height: STAGE_H, viewBox: "0 0 " + STAGE_W + " " + STAGE_H, "aria-hidden": "true", focusable: "false" });
+    svg.append(
+      el("path", { class: "path-far", d: "M0 " + STAGE_H + " L300 150 L620 250 L1000 90 L1300 170 L1500 120 L1500 " + STAGE_H + " Z" }),
+      el("path", { class: "path-rock", d: ridge }),
+      el("polyline", { class: "path-trail", points: pts.slice(0, PEAK).map((p) => p.x + "," + p.y).join(" ") + " " + summit.x + "," + summit.y }),
+      el("path", { class: "path-snow", d: "M" + (summit.x - 34) + " " + (summit.y + 22) + " L" + summit.x + " " + (summit.y - 28) + " L" + (summit.x + 34) + " " + (summit.y + 22) + " Z" })
+    );
     scene.append(svg);
 
     const list = document.createElement("ol");
     list.className = "path-steps";
     list.setAttribute("aria-label", "Level " + level + " mountain, step " + height + " of " + PEAK);
+    let nextLeft = null;
     for (let i = 1; i <= PEAK; i++) {
       const p = pathPos(i);
       const done = i <= height, next = i === height + 1;
-      const camp = i % CAMP_EVERY === 0;
+      const camp = i % CAMP_EVERY === 0 && i !== PEAK;
       const li = document.createElement("li");
-      li.style.left = (p.x / PATH_W * 100) + "%";
-      li.style.top = (p.y / PATH_H * 100) + "%";
+      li.style.left = p.x + "px";
+      li.style.top = p.y + "px";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "path-node" + (done ? " is-done" : "") + (next ? " is-next" : "") + (camp ? " is-camp" : "") + (i === PEAK ? " is-peak" : "") + (done && i === height && options.landed ? " is-landed" : "");
@@ -285,23 +295,30 @@
       else btn.disabled = !next;
       if (done) btn.disabled = false;
       li.append(btn);
-      if (camp) {
+      if (camp || i === PEAK) {
         const tag = document.createElement("span");
-        tag.className = "path-camp-label " + (p.x > 180 ? "is-left" : "is-right");
+        tag.className = "path-camp-label";
         tag.textContent = name;
         li.append(tag);
       }
+      if (next || (height >= PEAK && i === PEAK)) nextLeft = p.x;
       list.append(li);
     }
     scene.append(list);
+    scroller.append(scene);
+    frame.append(scroller);
 
     const label = document.createElement("span");
     label.className = "mtn-weather";
     label.textContent = { clear: "Clear skies", snow: "Caught in the snow", storm: "Storm: you're slipping" }[status.weather];
-    scene.append(label);
-    container.append(scene);
+    frame.append(label);
+    container.append(frame);
     addWeather(scene, status.weather);
     appendCaption(container, level, l, status);
+
+    // Open centred on the next step (or the newest one) without moving the page.
+    const focusX = nextLeft !== null ? nextLeft : pathPos(Math.max(1, height)).x;
+    requestAnimationFrame(() => { scroller.scrollLeft = Math.max(0, focusX - scroller.clientWidth / 2); });
   }
 
   window.SummitMountain = { render: render, renderPath: renderPath, summary: summary, recordSpeech: recordSpeech, PEAK: PEAK, _test: { currentStatus: currentStatus, daysBetween: daysBetween, dayKey: dayKey, STORAGE_KEY: STORAGE_KEY } };
