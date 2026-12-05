@@ -425,6 +425,7 @@
   }
 
   async function finishPhase() {
+    hideSpeechCheck();
     clearTimer();
     if (!activeRecording) return;
     const recording = activeRecording;
@@ -446,9 +447,50 @@
     }
   }
 
-  $("stop-btn").addEventListener("click", finishPhase);
+  // ---------- Speech check (Dec 5 fix) ----------
+  // An accidental tap on Finish or Restart (easy on a phone when the layout shifts) used to end a speech
+  // at once. Now Finish under 15 seconds and every Restart ask first. Recording and the timer keep running.
+  let speechCheckAction = null;
+  let speechCheckShownAt = 0;           // a second quick tap (double tap) must not confirm the check
+  function showSpeechCheck(title, text, keepLabel, okLabel, action) {
+    $("speech-check-title").textContent = title;
+    $("speech-check-text").textContent = text;
+    $("speech-check-cancel").textContent = keepLabel;
+    $("speech-check-ok").textContent = okLabel;
+    speechCheckAction = action;
+    speechCheckShownAt = performance.now();
+    $("speech-check").hidden = false;
+    $("speech-check-cancel").focus();
+  }
+  function hideSpeechCheck() {
+    $("speech-check").hidden = true;
+    speechCheckAction = null;
+  }
+  $("speech-check-cancel").addEventListener("click", hideSpeechCheck);
+  $("speech-check-ok").addEventListener("click", () => {
+    if (performance.now() - speechCheckShownAt < 600) return;
+    const action = speechCheckAction;
+    hideSpeechCheck();
+    if (action) action();
+  });
 
-  $("restart-btn").addEventListener("click", async () => {
+  $("stop-btn").addEventListener("click", () => {
+    if (!activeRecording) return;
+    if (state.phase === "main" && speechSeconds < MIN_CLIMB_SECONDS) {
+      showSpeechCheck("Finish already?", "You've spoken for " + Math.floor(speechSeconds) + " seconds. Speeches under " + MIN_CLIMB_SECONDS + " seconds don't count as a step. You're still recording.",
+        "Keep speaking", "Finish now", finishPhase);
+      return;
+    }
+    finishPhase();
+  });
+
+  $("restart-btn").addEventListener("click", () => {
+    if (state.restartsLeft < 1 || !activeRecording) return;
+    showSpeechCheck("Start over?", "This recording is deleted and the timer goes back to 0:00. You only get one restart. You're still recording.",
+      "Keep going", "Restart", restartSpeech);
+  });
+
+  async function restartSpeech() {
     if (state.restartsLeft < 1 || !activeRecording) return;
     state.restartsLeft -= 1;
     clearTimer();
@@ -457,7 +499,7 @@
     await recording.cancel();
     updateRestartButton();
     recordPhase(SPEECH_MAX_SECONDS, SPEECH_WARNINGS);
-  });
+  }
 
   // ---------- Level 2 follow-up ----------
   function startFollowUp() {
@@ -850,6 +892,7 @@
   function inLesson() { return document.body.dataset.mode === "lesson"; }
 
   async function quitLesson() {
+    hideSpeechCheck();
     state.session += 1;
     clearTimer();
     if (activeRecording) { const r = activeRecording; activeRecording = null; await r.cancel(); }
@@ -871,6 +914,7 @@
   $("confirm-quit-btn").addEventListener("click", quitLesson);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("quit-confirm").hidden) { $("quit-confirm").hidden = true; $("quit-btn").focus(); }
+    if (e.key === "Escape" && !$("speech-check").hidden) hideSpeechCheck();
   });
 
   // ---------- Tabs (plain #path / #practice links, so the back button works on GitHub Pages) ----------

@@ -292,8 +292,20 @@
     </div>
   </div>
 
+  <!-- Speech check: stops an accidental tap on Finish (under 15s) or Restart from ending a speech. The recording keeps going while it shows. -->
+  <div id="speech-check" class="confirm" role="dialog" aria-modal="true" aria-labelledby="speech-check-title" hidden>
+    <div class="confirm-card">
+      <h2 id="speech-check-title"></h2>
+      <p id="speech-check-text"></p>
+      <div class="row">
+        <button id="speech-check-cancel" class="btn btn-primary" type="button"></button>
+        <button id="speech-check-ok" class="btn" type="button"></button>
+      </div>
+    </div>
+  </div>
+
   <script src="prompts.js?v=2026-12-04a"></script>
   <script src="mountain.js?v=2026-12-04a"></script>
-  <script src="app.js?v=2026-12-05a"></script>
+  <script src="app.js?v=2026-12-05b"></script>
 </body>
 </html>
