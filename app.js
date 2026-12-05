@@ -188,7 +188,9 @@
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => resolve(discard ? null : new Blob(chunks, { type: recorder.mimeType || mimeType }));
     });
-    recorder.start(1000);
+    // No timeslice: one complete file when recording stops. Safari's audio/mp4 recorder can produce
+    // a file that only plays its first few seconds when it is built from 1-second chunks.
+    recorder.start();
     state.recorder = recorder;
     return {
       stop: () => { if (recorder.state !== "inactive") recorder.stop(); return finished; },
