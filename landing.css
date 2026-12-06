@@ -12,7 +12,7 @@
   --muted: #4c6455;
   --line: #cfe3d5;
   --on-forest: #f2f9f4;
-  --sans: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "SUMMIT Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --gutter: max(5vw, 16px);
   --ease-out: cubic-bezier(.2, .7, .2, 1);

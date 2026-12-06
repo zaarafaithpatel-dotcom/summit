@@ -1,0 +1,10 @@
+/* SUMMIT. fonts, hosted on this site (Dec 5) so no visitor data goes to a font server.
+   SUMMIT Sans = Inter Display by Rasmus Andersson; Instrument Serif by the Instrument Serif Project Authors.
+   Both under the SIL Open Font License 1.1 (see FONTS-LICENSE.txt). Latin subset. */
+@font-face { font-family: "SUMMIT Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("summit-sans-400.woff") format("woff"); }
+@font-face { font-family: "SUMMIT Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("summit-sans-500.woff") format("woff"); }
+@font-face { font-family: "SUMMIT Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("summit-sans-600.woff") format("woff"); }
+@font-face { font-family: "SUMMIT Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url("summit-sans-700.woff") format("woff"); }
+@font-face { font-family: "SUMMIT Sans"; font-style: normal; font-weight: 800; font-display: swap; src: url("summit-sans-800.woff") format("woff"); }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("instrument-serif-400.woff") format("woff"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("instrument-serif-400-italic.woff") format("woff"); }
