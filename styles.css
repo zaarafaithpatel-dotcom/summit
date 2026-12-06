@@ -648,3 +648,35 @@ main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
 /* Home link (Dec 5): the logo and a Home tab lead back to the homepage */
 a.logo { text-decoration: none; }
 a.logo:hover { opacity: .8; }
+
+/* ---------- UI fixes (Dec 6) ---------- */
+/* Selected choices: a forest outline and a check mark, so "picked" never looks like "hovered" */
+.choice:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+.choice:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.choice:has(input:checked) strong::after { content: "\2713"; margin-left: 0.4rem; color: var(--accent); font-weight: 800; }
+
+/* Text buttons: Restart, and the "end it" choice in a confirm dialog */
+.btn.btn-text { background: none; border: 0; box-shadow: none; min-height: 44px; padding: 0.5rem 0.25rem; color: var(--muted); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.btn.btn-text:hover:not(:disabled) { color: var(--text); background: none; }
+.btn.btn-text:active:not(:disabled) { transform: none; box-shadow: none; }
+.btn.btn-text:disabled { text-decoration: none; opacity: 0.7; }
+.btn.btn-danger { color: var(--danger); }
+.btn.btn-danger:hover:not(:disabled) { color: var(--danger); }
+.speak-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.speak-top .eyebrow { margin: 0; }
+.speak-top .btn-text { flex: none; }
+.confirm .row .btn-text { flex: 0 1 auto; }
+
+/* Readable line length: paragraphs stop at about 65 characters */
+.lead, .fine-print, .notice, .climb-note, .checklist, .screen > p:not(.prompt-text):not(.eyebrow):not(.status) { max-width: 65ch; }
+.done-hero .lead, #screen-lesson-done .climb-note, #screen-lesson-done .fine-print, .status { margin-left: auto; margin-right: auto; }
+
+/* The main button sits in one spot on every lesson screen: full width at the bottom on phones,
+   bottom right on wider screens. */
+@media (min-width: 701px) {
+  body[data-mode="lesson"] .screen > .btn-large { max-width: 360px; margin-left: auto; display: flex; }
+  body[data-mode="lesson"] .screen > .row,
+  body[data-mode="lesson"] #drill-count-wrap > .row { justify-content: flex-end; max-width: none; }
+  body[data-mode="lesson"] .screen .row .btn:not(.btn-text) { flex: 0 1 220px; }
+  #screen-roll .row { max-width: none; }
+}

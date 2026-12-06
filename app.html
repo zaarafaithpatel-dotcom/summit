@@ -9,7 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-05a">
-  <link rel="stylesheet" href="styles.css?v=2026-12-05f">
+  <link rel="stylesheet" href="styles.css?v=2026-12-06a">
 </head>
 <body>
   <header class="site-header">
@@ -42,9 +42,8 @@
     <!-- Age screen (B1: 13+ only, neutral age question) -->
     <section id="screen-age" class="screen" hidden>
       <h1>Before you <em>start</em></h1>
-      <p>What year were you born?</p>
       <form id="age-form" class="stack">
-        <label for="birth-year" class="visually-hidden">Birth year</label>
+        <label for="birth-year" class="field-label">What year were you born?</label>
         <select id="birth-year" required></select>
         <button type="submit" class="btn btn-primary">Continue</button>
       </form>
@@ -248,12 +247,16 @@
         <p id="notes-hint" class="fine-print"></p>
       </div>
       <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
-      <button id="skip-prep-btn" class="btn">I'm ready, start speaking</button>
+      <button id="skip-prep-btn" class="btn btn-primary btn-large">I'm ready, start speaking</button>
     </section>
 
     <!-- Speaking -->
     <section id="screen-speak" class="screen" hidden>
-      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="speak-label">Recording</span></p>
+      <div class="speak-top">
+        <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="speak-label">Recording</span></p>
+        <!-- Restart sits up here, away from Finish, so one slip can't hit the wrong button -->
+        <button id="restart-btn" class="btn btn-text" type="button">Restart (1 left)</button>
+      </div>
       <p id="speak-prompt" class="prompt-text small"></p>
       <div id="speak-timer" class="timer">0:00</div>
       <div class="progress" aria-hidden="true">
@@ -264,7 +267,6 @@
       <p id="speak-status" class="status" aria-live="polite">Aim for 60 to 90 seconds.</p>
       <div id="speak-notes" class="notes-view" hidden></div>
       <div class="row">
-        <button id="restart-btn" class="btn">Restart (1 left)</button>
         <button id="stop-btn" class="btn btn-primary">Finish</button>
       </div>
     </section>
@@ -309,8 +311,8 @@
       <h2 id="quit-title">Quit this <em>speech?</em></h2>
       <p>It won't count as a step, and the recording is deleted.</p>
       <div class="row">
-        <button id="keep-going-btn" class="btn" type="button">Keep going</button>
-        <button id="confirm-quit-btn" class="btn btn-primary" type="button">Quit</button>
+        <button id="confirm-quit-btn" class="btn btn-text btn-danger" type="button">Quit and delete</button>
+        <button id="keep-going-btn" class="btn btn-primary" type="button">Keep going</button>
       </div>
     </div>
   </div>
@@ -321,14 +323,14 @@
       <h2 id="speech-check-title"></h2>
       <p id="speech-check-text"></p>
       <div class="row">
+        <button id="speech-check-ok" class="btn btn-text btn-danger" type="button"></button>
         <button id="speech-check-cancel" class="btn btn-primary" type="button"></button>
-        <button id="speech-check-ok" class="btn" type="button"></button>
       </div>
     </div>
   </div>
 
   <script src="prompts.js?v=2026-12-04a"></script>
   <script src="mountain.js?v=2026-12-05d"></script>
-  <script src="app.js?v=2026-12-05f"></script>
+  <script src="app.js?v=2026-12-06a"></script>
 </body>
 </html>

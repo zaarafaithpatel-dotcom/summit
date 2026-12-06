@@ -48,7 +48,13 @@
   const $ = (id) => document.getElementById(id);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Where each tab was scrolled to, so coming back to a tab returns you to the same spot (lesson screens always start at the top).
+  const tabScroll = {};
+  let currentScreen = null;
+
   function showScreen(name) {
+    if (currentScreen && TABS.includes(currentScreen)) tabScroll[currentScreen] = window.scrollY;
+    currentScreen = name;
     document.querySelectorAll(".screen").forEach((el) => { el.hidden = true; });
     const screen = $("screen-" + name);
     screen.hidden = false;
@@ -66,7 +72,7 @@
       heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });
     }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, TABS.includes(name) ? tabScroll[name] || 0 : 0);
   }
 
   function formatTime(totalSeconds) {
