@@ -174,7 +174,8 @@
   }
 
   function pickMimeType() {
-    const options = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"];
+    // MP4 first: it is the format Safari on iPhone records and plays back natively (Dec 5 playback bug).
+    const options = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
     return options.find((type) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type)) || "";
   }
 
@@ -436,6 +437,7 @@
       state.clips.push({
         label: state.phase === "main" ? "Your speech" : "Follow-up answer",
         url: URL.createObjectURL(blob),
+        blob,
         seconds
       });
     }
@@ -607,13 +609,44 @@
     else note.textContent = "One step higher.";
   }
 
-  // If the browser can't play a recording back, say so plainly instead of showing a broken player.
-  function watchPlayback(audio) {
+  // If the built-in player can't play a recording, swap in a simple player that decodes the audio
+  // with the Web Audio API (it reads more formats on iPhone). If that fails too, say so plainly.
+  function watchPlayback(audio, clip) {
     audio.addEventListener("error", () => {
+      const box = document.createElement("div");
+      box.className = "fallback-player";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = "Play recording";
       const note = document.createElement("p");
       note.className = "fine-print playback-note";
-      note.textContent = "This browser couldn't play the recording back. Your speech still counted. Try Chrome or Safari, or tell us which phone you're on.";
-      audio.replaceWith(note);
+      const kind = (clip && clip.blob && clip.blob.type) || (state.recorder && state.recorder.mimeType) || "unknown format";
+      let ctx = null, source = null, buffer = null;
+      btn.addEventListener("click", async () => {
+        try {
+          if (source) { source.stop(); source = null; btn.textContent = "Play recording"; return; }
+          if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === "suspended") await ctx.resume();
+          if (!buffer) {
+            // Read the recording straight from memory (the page's security rules block fetching blob: URLs).
+            const data = await clip.blob.arrayBuffer();
+            buffer = await new Promise((resolve, reject) => ctx.decodeAudioData(data, resolve, reject));
+          }
+          source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ctx.destination);
+          source.onended = () => { source = null; btn.textContent = "Play recording"; };
+          source.start();
+          btn.textContent = "Stop";
+        } catch (e) {
+          btn.remove();
+          note.textContent = "This browser couldn't play the recording back (" + kind + "). Your speech still counted.";
+        }
+      });
+      note.textContent = "Recorded as " + kind + ".";
+      box.append(btn, note);
+      audio.replaceWith(box);
     }, { once: true });
   }
 
@@ -657,7 +690,7 @@
       label.textContent = clip.label + " (" + formatTime(clip.seconds) + ")";
       const audio = document.createElement("audio");
       audio.controls = true;
-      watchPlayback(audio);
+      watchPlayback(audio, clip);
       audio.src = clip.url;
       audioWrap.append(label, audio);
     });
@@ -783,7 +816,7 @@
     const seconds = speechSeconds;
     const blob = await recording.stop();
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
-    state.clips = blob && blob.size > 0 ? [{ label: "Your drill", url: URL.createObjectURL(blob), seconds }] : [];
+    state.clips = blob && blob.size > 0 ? [{ label: "Your drill", url: URL.createObjectURL(blob), blob, seconds }] : [];
     showDrillReview();
   }
   $("drill-stop-btn").addEventListener("click", finishDrill);
@@ -808,7 +841,7 @@
     label.textContent = clip.label + " (" + formatTime(clip.seconds) + ")";
     const audio = document.createElement("audio");
     audio.controls = true;
-    watchPlayback(audio);
+    watchPlayback(audio, clip);
     audio.src = clip.url;
     wrap.append(label, audio);
   }
