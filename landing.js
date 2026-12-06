@@ -22,11 +22,27 @@
     reveals.forEach(function (el) { revealObserver.observe(el); });
   }
 
-  function tryPlay(video) {
-    if (reduce.matches) return;
-    var p = video.play();
-    if (p && typeof p.catch === "function") p.catch(function () { /* autoplay refused: the poster stays */ });
+  // iPhones only autoplay a video that is muted and inline, and they check the property, not just the attribute.
+  function prepare(video) {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
   }
+  function tryPlay(video) {
+    if (reduce.matches) { video.pause(); return; }
+    prepare(video);
+    var p = video.play();
+    if (p && typeof p.catch === "function") p.catch(function () { /* autoplay refused (for example Low Power Mode): the still image stays; a tap plays it */ });
+  }
+  // A tap plays or pauses any video, for phones that block autoplay.
+  document.querySelectorAll("video").forEach(function (v) {
+    v.addEventListener("click", function () {
+      if (reduce.matches) return;
+      if (v.paused) { if (v.dataset.src && !v.dataset.loaded) load(v); prepare(v); v.play().catch(function () {}); } else { v.pause(); }
+    });
+  });
 
   // Hero: the still poster shows at once; the loop plays only when motion is allowed.
   var hero = document.getElementById("hero-video");
@@ -39,8 +55,10 @@
   var lazy = document.querySelectorAll(".lazy-video");
   function load(video) {
     if (video.dataset.loaded) return;
+    prepare(video);
     video.src = video.dataset.src;
     video.dataset.loaded = "1";
+    video.load();
   }
   if (!hasIO) {
     lazy.forEach(function (v) { load(v); tryPlay(v); });
@@ -48,7 +66,7 @@
     var videoObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         var v = entry.target;
-        if (entry.isIntersecting) { load(v); tryPlay(v); } else if (v.dataset.loaded) { v.pause(); }
+        if (entry.isIntersecting) { if (!reduce.matches) { load(v); tryPlay(v); } } else if (v.dataset.loaded) { v.pause(); }
       });
     }, { rootMargin: "200px 0px", threshold: 0.01 });
     lazy.forEach(function (v) { videoObserver.observe(v); });
