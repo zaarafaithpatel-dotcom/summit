@@ -2,6 +2,8 @@
 // adds classes and loads/plays videos. Nothing moves when the visitor has reduce motion on.
 (function () {
   "use strict";
+  // Old bookmarks of the app (/summit/#path, /summit/#practice) now open the app at its new address.
+  if (/^#(path|practice)$/.test(location.hash)) { location.replace("app.html" + location.hash); return; }
   var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   var hasIO = "IntersectionObserver" in window;

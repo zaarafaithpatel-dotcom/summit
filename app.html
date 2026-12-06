@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUMMIT. | Impromptu speaking practice</title>
+  <meta name="description" content="Practice impromptu speaking with random prompts, timed prep and recorded speeches.">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="stylesheet" href="styles.css?v=2026-12-05c">
+</head>
+<body>
+  <header class="site-header">
+    <span class="logo">SUMMIT.</span>
+    <nav class="tabbar" aria-label="Main">
+      <a class="tab" href="#path" data-tab="path">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>
+        <span>Path</span>
+      </a>
+      <a class="tab" href="#practice" data-tab="practice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span>Practice</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Lesson mode bar (D25): shown during a speech instead of the tabs -->
+  <div id="lesson-bar" class="lesson-bar" hidden>
+    <button id="quit-btn" class="quit-btn" type="button" aria-label="Quit this speech">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="lesson-progress" aria-hidden="true"><span id="lesson-progress-fill"></span></div>
+  </div>
+
+  <main id="app">
+    <!-- Age screen (B1: 13+ only, neutral age question) -->
+    <section id="screen-age" class="screen" hidden>
+      <h1>Before you start</h1>
+      <p>What year were you born?</p>
+      <form id="age-form" class="stack">
+        <label for="birth-year" class="visually-hidden">Birth year</label>
+        <select id="birth-year" required></select>
+        <button type="submit" class="btn btn-primary">Continue</button>
+      </form>
+      <p id="age-blocked" class="notice" hidden>
+        Sorry, SUMMIT. is only available for people 13 and older.
+      </p>
+    </section>
+
+    <!-- Path tab (D25): the mountain is home -->
+    <section id="screen-path" class="screen path-layout" hidden>
+      <div class="path-side" aria-label="Your progress">
+        <div class="widget">
+          <span class="widget-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 1 3 3 4 0-3-1-6 0-9z"/></svg></span>
+          <div class="widget-body"><p class="widget-value" id="path-streak">0 days</p><p class="widget-label">Day streak</p></div>
+        </div>
+        <div class="widget">
+          <span class="widget-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg></span>
+          <div class="widget-body"><p class="widget-value" id="path-step">0 / 20</p><p class="widget-label" id="path-step-label">Steps on Mountain 1</p></div>
+        </div>
+        <div class="widget widget-wide goal-card">
+          <div class="widget-head">
+            <span class="widget-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></span>
+            <div class="widget-body"><p class="widget-value widget-value-sm">Today's lesson</p><p class="widget-label" id="path-today">Not yet</p></div>
+          </div>
+          <ul class="lesson-checks" aria-label="Today's lesson">
+            <li id="check-speech"><span class="check-box" aria-hidden="true"></span>Speech</li>
+            <li id="check-drill"><span class="check-box" aria-hidden="true"></span>Cut the ums drill</li>
+          </ul>
+          <p id="path-goal-note" class="goal-note"></p>
+          <button id="path-start-btn" class="btn btn-primary btn-large" type="button">Start step 1</button>
+          <button id="path-drill-btn" class="btn btn-large drill-btn" type="button">Cut the ums drill (30s)</button>
+          <p id="path-mic-error" class="notice error" role="alert" hidden></p>
+        </div>
+        <div class="widget widget-wide">
+          <span class="widget-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div class="widget-body">
+            <p class="widget-value" id="path-minutes">0 / 5 min</p>
+            <p class="widget-label">Spoken this week (goal: 5 minutes)</p>
+            <div class="meter" aria-hidden="true"><i id="path-minutes-meter"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="path-main">
+        <div class="mountain-card">
+          <div class="mountain-head">
+            <h1 id="path-title">Mountain 1</h1>
+            <div class="mountain-chips" role="group" aria-label="Choose a mountain">
+              <button type="button" class="mountain-chip" data-level="1" aria-pressed="true" aria-label="Mountain 1">1</button>
+              <button type="button" class="mountain-chip" data-level="2" aria-pressed="false" aria-label="Mountain 2">2</button>
+              <button type="button" class="mountain-chip" data-level="3" aria-pressed="false" aria-label="Mountain 3">3</button>
+            </div>
+          </div>
+          <p id="path-subtitle" class="lead"></p>
+          <div id="path-mountain" class="path-wrap"></div>
+          <p class="fine-print">Scroll sideways to see the whole climb. Every finished speech of 15 seconds or more is one step. Base camps every 5 steps keep your height if you miss days.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practice tab: pick any level and category -->
+    <section id="screen-practice" class="screen" hidden>
+      <h1>Free practice</h1>
+      <p class="lead">Pick any level and category. Each finished speech also climbs that level's mountain.</p>
+
+      <fieldset class="choice-group">
+        <legend>Level</legend>
+        <label class="choice">
+          <input type="radio" name="level" value="1" checked>
+          <span><strong>Level 1</strong><small>60s prep, notes stay visible while you speak</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="level" value="2">
+          <span><strong>Level 2</strong><small>30s prep, notes stay visible, plus a follow-up question</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="level" value="3">
+          <span><strong>Level 3</strong><small>No prep, 5 second countdown</small></span>
+        </label>
+      </fieldset>
+
+      <label for="category" class="field-label">Category</label>
+      <select id="category">
+        <option value="any">Any category</option>
+        <option value="persuasive">Persuasive</option>
+        <option value="fun">Fun and humorous</option>
+        <option value="everyday">Everyday and hypothetical</option>
+      </select>
+
+      <button id="start-btn" class="btn btn-primary btn-large">Start</button>
+      <p id="mic-error" class="notice error" role="alert" hidden></p>
+      <p class="fine-print">Your recording stays in this browser tab and is deleted when you leave. Nothing is uploaded.</p>
+
+      <h2 class="drill-heading">Drills</h2>
+      <p class="lead">Short reps on one skill.</p>
+      <button id="practice-drill-btn" class="btn btn-large drill-btn" type="button">Cut the ums (30s)</button>
+      <p id="practice-drill-error" class="notice error" role="alert" hidden></p>
+    </section>
+
+    <!-- Drill: Cut the ums (D27, D34). Simple version: the user counts their own ums until AI checks arrive in week 3. -->
+    <section id="screen-drill-intro" class="screen" hidden>
+      <p class="eyebrow">Drill: Cut the ums</p>
+      <h1>Pause instead of saying "um"</h1>
+      <p class="lead">When you feel an "um" coming, close your mouth and pause for a beat. A short silence sounds calm. An "um" sounds like you lost your place.</p>
+      <p class="field-label">Your mini prompt</p>
+      <div class="prompt-card"><p id="drill-prompt" class="prompt-text small"></p></div>
+      <p class="fine-print">30 seconds, no prep. Speak until the timer ends.</p>
+      <button id="drill-go-btn" class="btn btn-primary btn-large" type="button">Start the drill</button>
+    </section>
+
+    <section id="screen-drill-speak" class="screen" hidden>
+      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="drill-speak-label">Get ready</span></p>
+      <p id="drill-speak-prompt" class="prompt-text small"></p>
+      <div id="drill-countdown" class="countdown" aria-live="assertive"></div>
+      <div id="drill-timer" class="timer" hidden>0:30</div>
+      <div class="progress" aria-hidden="true"><div id="drill-bar" class="progress-bar"></div></div>
+      <p id="drill-status" class="status" aria-live="polite">Remember: pause, don't um.</p>
+      <div class="row">
+        <button id="drill-stop-btn" class="btn btn-primary" type="button" disabled>Finish early</button>
+      </div>
+    </section>
+
+    <section id="screen-drill-review" class="screen" hidden>
+      <p class="eyebrow">Drill: Cut the ums</p>
+      <h1 id="drill-review-title">Count your ums</h1>
+      <p class="lead">Listen back once and count every "um", "uh" and "er" you hear.</p>
+      <div id="drill-audio" class="stack"></div>
+      <div id="drill-count-wrap">
+        <label for="drill-count" class="field-label">How many did you hear?</label>
+        <div class="stepper">
+          <button id="drill-minus" class="btn" type="button" aria-label="One fewer">&minus;</button>
+          <input id="drill-count" type="number" inputmode="numeric" min="0" max="50" value="0">
+          <button id="drill-plus" class="btn" type="button" aria-label="One more">+</button>
+        </div>
+        <p id="drill-last" class="fine-print"></p>
+        <div class="row">
+          <button id="drill-retry-btn" class="btn" type="button">Try again</button>
+          <button id="drill-save-btn" class="btn btn-primary" type="button">Save count</button>
+        </div>
+      </div>
+      <p id="drill-result" class="climb-note" role="status" aria-live="polite" hidden></p>
+      <p class="fine-print">Automatic counting is coming soon. Your recording stays in this tab and is deleted when you leave.</p>
+      <button id="drill-done-btn" class="btn btn-primary btn-large" type="button" hidden>Back to the mountain</button>
+    </section>
+
+    <!-- Lesson complete: shown once both parts of today's lesson (speech + drill) are done -->
+    <section id="screen-lesson-done" class="screen" hidden>
+      <div class="done-hero">
+        <p class="eyebrow">Today's lesson</p>
+        <h1 id="done-title" class="done-title">Lesson complete</h1>
+        <p id="done-sub" class="lead">Speech and drill done. That's a full day of practice.</p>
+      </div>
+      <div class="done-tiles">
+        <div class="done-tile">
+          <p class="done-label">Steps</p>
+          <p id="done-steps" class="done-value"></p>
+          <p id="done-steps-note" class="done-note"></p>
+        </div>
+        <div class="done-tile">
+          <p class="done-label">Spoken today</p>
+          <p id="done-spoken" class="done-value"></p>
+          <p class="done-note">Speech + drill</p>
+        </div>
+        <div class="done-tile">
+          <p class="done-label">Ums in the drill</p>
+          <p id="done-ums" class="done-value"></p>
+          <p id="done-ums-note" class="done-note"></p>
+        </div>
+      </div>
+      <p id="done-streak" class="climb-note"></p>
+      <p class="fine-print">Scores arrive with AI feedback, labeled as test scores at first.</p>
+      <button id="done-btn" class="btn btn-primary btn-large" type="button">Back to the mountain</button>
+    </section>
+
+    <!-- Prompt roll -->
+    <section id="screen-roll" class="screen" hidden>
+      <p class="eyebrow">Your prompt</p>
+      <div class="prompt-card" aria-live="polite">
+        <p id="roll-text" class="prompt-text"></p>
+      </div>
+      <div id="roll-actions" class="row" hidden>
+        <button id="reroll-btn" class="btn">Reroll (1 left)</button>
+        <button id="accept-btn" class="btn btn-primary">Use this prompt</button>
+      </div>
+    </section>
+
+    <!-- Prep -->
+    <section id="screen-prep" class="screen" hidden>
+      <p class="eyebrow">Prep time</p>
+      <p id="prep-prompt" class="prompt-text small"></p>
+      <div id="prep-timer-wrap" class="track-timer">
+        <svg viewBox="0 0 240 120" aria-hidden="true" focusable="false">
+          <path class="track-bg" d="M120 8 H180 A52 52 0 0 1 180 112 H60 A52 52 0 0 1 60 8 Z"></path>
+          <path id="prep-track" class="track-fill" pathLength="100" d="M120 8 H180 A52 52 0 0 1 180 112 H60 A52 52 0 0 1 60 8 Z"></path>
+        </svg>
+        <div id="prep-timer" class="track-label" aria-live="off">1:00</div>
+      </div>
+      <p id="prep-sr" class="visually-hidden" aria-live="polite"></p>
+      <div id="prep-notes-wrap">
+        <label for="notes" class="field-label">Notes</label>
+        <textarea id="notes" rows="6" placeholder="- Main point&#10;- Reason 1&#10;- Reason 2&#10;- Closing line"></textarea>
+        <p id="notes-hint" class="fine-print"></p>
+      </div>
+      <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
+      <button id="skip-prep-btn" class="btn">I'm ready, start speaking</button>
+    </section>
+
+    <!-- Speaking -->
+    <section id="screen-speak" class="screen" hidden>
+      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="speak-label">Recording</span></p>
+      <p id="speak-prompt" class="prompt-text small"></p>
+      <div id="speak-timer" class="timer">0:00</div>
+      <div class="progress" aria-hidden="true">
+        <div id="speak-bar" class="progress-bar"></div>
+        <span class="progress-mark" style="left: 50%"></span>
+        <span class="progress-mark" style="left: 75%"></span>
+      </div>
+      <p id="speak-status" class="status" aria-live="polite">Aim for 60 to 90 seconds.</p>
+      <div id="speak-notes" class="notes-view" hidden></div>
+      <div class="row">
+        <button id="restart-btn" class="btn">Restart (1 left)</button>
+        <button id="stop-btn" class="btn btn-primary">Finish</button>
+      </div>
+    </section>
+
+    <!-- Review -->
+    <section id="screen-review" class="screen" hidden>
+      <div class="review-grid">
+      <div class="review-col">
+      <h1>Nice work</h1>
+      <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
+      <p id="review-prompt" class="prompt-text small"></p>
+      <dl class="stats">
+        <div><dt>Speech length</dt><dd id="review-length"></dd></div>
+        <div><dt>Level</dt><dd id="review-level"></dd></div>
+      </dl>
+      <p id="review-length-note" class="notice" hidden></p>
+
+      <h2>Listen back</h2>
+      <div id="review-audio" class="stack"></div>
+      </div>
+      <div class="review-col">
+      <h2 class="review-check-title">Quick self-check</h2>
+      <p class="fine-print">AI feedback is coming later. For now, listen once and answer these honestly.</p>
+      <ol class="checklist">
+        <li>Did your first sentence answer the prompt directly?</li>
+        <li>Could a listener name your main reasons after one listen?</li>
+        <li>Did you have a clear closing line, or did you trail off?</li>
+        <li>Where did you pause to think? Was it filled with "um" or "like"?</li>
+      </ol>
+      <label for="takeaway" class="field-label">One thing to try next time</label>
+      <input id="takeaway" type="text" maxlength="200" placeholder="e.g. Say my main point in the first 10 seconds">
+      </div>
+      </div>
+
+      <button id="again-btn" class="btn btn-primary btn-large">Back to the mountain</button>
+    </section>
+  </main>
+
+  <!-- Quit confirmation (in-page, since the browser's confirm() can't be styled or trusted on every device) -->
+  <div id="quit-confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="quit-title" hidden>
+    <div class="confirm-card">
+      <h2 id="quit-title">Quit this speech?</h2>
+      <p>It won't count as a step, and the recording is deleted.</p>
+      <div class="row">
+        <button id="keep-going-btn" class="btn" type="button">Keep going</button>
+        <button id="confirm-quit-btn" class="btn btn-primary" type="button">Quit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speech check: stops an accidental tap on Finish (under 15s) or Restart from ending a speech. The recording keeps going while it shows. -->
+  <div id="speech-check" class="confirm" role="dialog" aria-modal="true" aria-labelledby="speech-check-title" hidden>
+    <div class="confirm-card">
+      <h2 id="speech-check-title"></h2>
+      <p id="speech-check-text"></p>
+      <div class="row">
+        <button id="speech-check-cancel" class="btn btn-primary" type="button"></button>
+        <button id="speech-check-ok" class="btn" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="prompts.js?v=2026-12-04a"></script>
+  <script src="mountain.js?v=2026-12-05c"></script>
+  <script src="app.js?v=2026-12-05c"></script>
+</body>
+</html>
