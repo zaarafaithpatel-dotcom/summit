@@ -6,9 +6,12 @@
   <title>SUMMIT. | Impromptu speaking practice</title>
   <meta name="description" content="Practice impromptu speaking with random prompts, timed prep and recorded speeches.">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="stylesheet" href="styles.css?v=2026-12-05c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="styles.css?v=2026-12-05d">
 </head>
 <body>
   <header class="site-header">
@@ -36,7 +39,7 @@
   <main id="app">
     <!-- Age screen (B1: 13+ only, neutral age question) -->
     <section id="screen-age" class="screen" hidden>
-      <h1>Before you start</h1>
+      <h1>Before you <em>start</em></h1>
       <p>What year were you born?</p>
       <form id="age-form" class="stack">
         <label for="birth-year" class="visually-hidden">Birth year</label>
@@ -101,7 +104,7 @@
 
     <!-- Practice tab: pick any level and category -->
     <section id="screen-practice" class="screen" hidden>
-      <h1>Free practice</h1>
+      <h1>Free <em>practice</em></h1>
       <p class="lead">Pick any level and category. Each finished speech also climbs that level's mountain.</p>
 
       <fieldset class="choice-group">
@@ -141,7 +144,7 @@
     <!-- Drill: Cut the ums (D27, D34). Simple version: the user counts their own ums until AI checks arrive in week 3. -->
     <section id="screen-drill-intro" class="screen" hidden>
       <p class="eyebrow">Drill: Cut the ums</p>
-      <h1>Pause instead of saying "um"</h1>
+      <h1>Pause instead of <em>saying "um"</em></h1>
       <p class="lead">When you feel an "um" coming, close your mouth and pause for a beat. A short silence sounds calm. An "um" sounds like you lost your place.</p>
       <p class="field-label">Your mini prompt</p>
       <div class="prompt-card"><p id="drill-prompt" class="prompt-text small"></p></div>
@@ -188,7 +191,7 @@
     <section id="screen-lesson-done" class="screen" hidden>
       <div class="done-hero">
         <p class="eyebrow">Today's lesson</p>
-        <h1 id="done-title" class="done-title">Lesson complete</h1>
+        <h1 id="done-title" class="done-title">Lesson <em>complete</em></h1>
         <p id="done-sub" class="lead">Speech and drill done. That's a full day of practice.</p>
       </div>
       <div class="done-tiles">
@@ -268,7 +271,7 @@
     <section id="screen-review" class="screen" hidden>
       <div class="review-grid">
       <div class="review-col">
-      <h1>Nice work</h1>
+      <h1>Nice <em>work</em></h1>
       <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
       <p id="review-prompt" class="prompt-text small"></p>
       <dl class="stats">
@@ -301,7 +304,7 @@
   <!-- Quit confirmation (in-page, since the browser's confirm() can't be styled or trusted on every device) -->
   <div id="quit-confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="quit-title" hidden>
     <div class="confirm-card">
-      <h2 id="quit-title">Quit this speech?</h2>
+      <h2 id="quit-title">Quit this <em>speech?</em></h2>
       <p>It won't count as a step, and the recording is deleted.</p>
       <div class="row">
         <button id="keep-going-btn" class="btn" type="button">Keep going</button>
@@ -323,7 +326,7 @@
   </div>
 
   <script src="prompts.js?v=2026-12-04a"></script>
-  <script src="mountain.js?v=2026-12-05c"></script>
-  <script src="app.js?v=2026-12-05c"></script>
+  <script src="mountain.js?v=2026-12-05d"></script>
+  <script src="app.js?v=2026-12-05d"></script>
 </body>
 </html>

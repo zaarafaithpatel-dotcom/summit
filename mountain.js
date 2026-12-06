@@ -272,6 +272,18 @@
       el("polyline", { class: "path-trail", points: pts.slice(0, PEAK).map((p) => p.x + "," + p.y).join(" ") + " " + summit.x + "," + summit.y }),
       el("path", { class: "path-snow", d: "M" + (summit.x - 34) + " " + (summit.y + 22) + " L" + summit.x + " " + (summit.y - 28) + " L" + (summit.x + 34) + " " + (summit.y + 22) + " Z" })
     );
+    // Homepage-style scenery: a few clouds and a row of pines along the bottom (decoration only).
+    [[180, 70, 1], [640, 46, 0.8], [1130, 84, 1.1]].forEach(([cx, cy, sc]) => {
+      const cloud = el("g", { class: "path-cloud", transform: "translate(" + cx + " " + cy + ") scale(" + sc + ")" });
+      cloud.append(el("ellipse", { cx: 0, cy: 0, rx: 60, ry: 14 }), el("ellipse", { cx: -24, cy: -8, rx: 30, ry: 16 }), el("ellipse", { cx: 20, cy: -10, rx: 36, ry: 18 }));
+      svg.insertBefore(cloud, svg.children[1]);
+    });
+    const pines = el("g", { class: "path-pines" });
+    for (let i = 0; i < 44; i++) {
+      const x = i * 35 + ((i * 37) % 13) - 6, y = STAGE_H - 6 - ((i * 53) % 11), s = 0.55 + ((i * 29) % 7) / 18;
+      pines.append(el("path", { transform: "translate(" + x + " " + y + ") scale(" + s.toFixed(2) + ")", d: "M0 -60 L16 -20 L8 -22 L22 10 L-22 10 L-8 -22 L-16 -20 Z" }));
+    }
+    svg.append(pines);
     scene.append(svg);
 
     const list = document.createElement("ol");

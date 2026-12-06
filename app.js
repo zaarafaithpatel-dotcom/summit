@@ -565,7 +565,9 @@
     // After the speech, the drill becomes the main button.
     $("path-drill-btn").classList.toggle("btn-primary", speechDone && !drillDone);
     $("path-start-btn").classList.toggle("btn-primary", !(speechDone && !drillDone));
-    $("path-title").textContent = "Mountain " + lv;
+    const titleNumber = document.createElement("em");
+    titleNumber.textContent = String(lv);
+    $("path-title").replaceChildren("Mountain ", titleNumber);
     $("path-subtitle").textContent = LEVELS[lv].name + ": " + LEVEL_BLURB[lv];
     document.querySelectorAll(".mountain-chip").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(parseInt(chip.dataset.level, 10) === lv));
