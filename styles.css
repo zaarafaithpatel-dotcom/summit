@@ -28,34 +28,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.05);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1712;
-    --surface: #17221b;
-    --text: #e6efe9;
-    --muted: #9cb0a3;
-    --border: #2a3a30;
-    --accent: #4cc283;
-    --accent-hover: #6fd39c;
-    --accent-deep: #2e8a59;
-    --locked: #2f3d34;
-    --accent-soft: #1d3326;
-    --on-accent: #0b1a11;
-    --warn: #f0b45a;
-    --track-amber: #f0b45a;
-    --track-red: #f2766b;
-    --sky: #142219;
-    --sky-snow: #1b2328;
-    --sky-storm: #11171b;
-    --rock: #2f5a41;
-    --rock-far: #1f3328;
-    --camp: #f0b45a;
-    --snowcap: #e6efe9;
-    --rain: #8fa3ad;
-    --danger: #ff8a80;
-    --shadow: none;
-  }
-}
+
 
 * { box-sizing: border-box; }
 
@@ -573,24 +546,7 @@ body[data-mode="lesson"] .site-header { display: none; }
   --sans: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1a13;
-    --surface: #15261c;
-    --text: #e7f3ea;
-    --muted: #a3bcab;
-    --border: #26402f;
-    --accent: #8fd0a6;
-    --accent-hover: #a7dcb9;
-    --accent-deep: #5f9c75;
-    --accent-soft: #1b3325;
-    --on-accent: #0f1a13;
-    --locked: #26382d;
-    --sky: #15261c;
-    --rock: #2f5a41;
-    --rock-far: #1f3328;
-  }
-}
+
 
 body { font-family: var(--sans); font-size: 16.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 
@@ -640,5 +596,52 @@ h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; 
 }
 .path-cloud ellipse { fill: #ffffff; opacity: .8; }
 .path-pines path { fill: var(--accent-deep); opacity: .85; }
-@media (prefers-color-scheme: dark) { .path-cloud ellipse { opacity: .12; } .path-pines path { fill: #0b1710; opacity: 1; } }
+
 #path-title em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+/* =====================================================================
+   Flow layout (Dec 5, founder: "it should all flow freely").
+   Content sits on the page like the homepage: no boxed screens or cards.
+   Boxes stay only where they mean something: buttons, inputs, the timer,
+   the mountain scene and pop-up checks.
+   ===================================================================== */
+body { background: var(--bg); }
+main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
+.screen { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: clamp(12px, 3vw, 28px) 0 0; }
+@media (min-width: 701px) { .screen { padding: 2.25rem 0 0; } }
+
+/* Prompt: a big headline, not a card */
+.prompt-card { background: transparent; border: 0; border-radius: 0; padding: clamp(18px, 5vw, 40px) 0; text-align: left; box-shadow: none; }
+.prompt-card .prompt-text, #screen-roll .prompt-text { font-size: clamp(2rem, 7.5vw, 3.2rem); letter-spacing: -0.045em; line-height: 1.02; }
+#drill-prompt.prompt-text, .prompt-text.small { font-size: clamp(1.15rem, 3.6vw, 1.45rem); }
+#screen-drill-intro .prompt-card { padding: 0.25rem 0 0.5rem; }
+
+/* Path: widgets become open stats; the mountain stands on its own */
+.widget, .widget.goal-card, .mountain-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.path-side { gap: 1.6rem 1.25rem; }
+.widget-icon { background: var(--accent-soft); }
+.widget-value { font-size: clamp(1.6rem, 5vw, 2rem); letter-spacing: -0.045em; }
+.widget.goal-card { padding-top: 0.25rem; }
+.mountain-card .path-wrap { margin-top: 0.75rem; }
+.mountain-head h1 { font-size: clamp(2.2rem, 7vw, 3rem); }
+.path-scroller { border-radius: 24px; }
+
+/* Review and lesson complete: numbers in the open */
+.stats div { background: transparent; border-radius: 0; padding: 0; }
+.stats dd { font-size: clamp(1.6rem, 5vw, 2rem); letter-spacing: -0.04em; }
+.done-tiles { gap: 0.5rem; margin: 1.75rem 0; }
+.done-tile { background: transparent; border: 0; border-radius: 0; padding: 0.25rem; }
+.done-value { font-size: clamp(2rem, 7vw, 2.6rem); letter-spacing: -0.05em; color: var(--accent); }
+
+/* Choices: open rows that turn mint when picked */
+.choice { border: 0; border-radius: 14px; background: transparent; padding: 0.85rem 0.75rem; }
+.choice:hover { background: var(--accent-soft); }
+.choice:has(input:checked) { background: var(--accent-soft); }
+
+/* Notes while speaking and notices: a forest line instead of a box */
+.notes-view { background: transparent; border: 0; border-left: 3px solid var(--sage, #a9d1b5); border-radius: 0; padding: 0.25rem 0 0.25rem 1rem; }
+.notice:not(.error) { background: transparent; border: 0; padding: 0; color: var(--accent); font-weight: 600; }
+.goal-card .lesson-checks { margin-top: 0.9rem; }
+.prompt-card { display: block; min-height: 0; }
+#screen-roll .prompt-card { min-height: 9rem; }
+#drill-prompt.prompt-text { color: var(--text); font-weight: 700; }

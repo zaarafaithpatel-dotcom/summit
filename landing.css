@@ -18,12 +18,7 @@
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0f1a13; --mint: #1b3325; --mint-soft: #15261c; --sage: #5f9c75; --forest: #8fd0a6; --forest-deep: #0b1710;
-    --ink: #e7f3ea; --muted: #a3bcab; --line: #26402f; --on-forest: #0f1a13; color-scheme: dark;
-  }
-}
+
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
