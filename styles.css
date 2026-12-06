@@ -639,7 +639,7 @@ main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
 .choice:has(input:checked) { background: var(--accent-soft); }
 
 /* Notes while speaking and notices: a forest line instead of a box */
-.notes-view { background: transparent; border: 0; border-left: 3px solid var(--sage, #a9d1b5); border-radius: 0; padding: 0.25rem 0 0.25rem 1rem; }
+.notes-view { background: transparent; border: 0; border-radius: 0; padding: 0.25rem 0; }
 .notice:not(.error) { background: transparent; border: 0; padding: 0; color: var(--accent); font-weight: 600; }
 .goal-card .lesson-checks { margin-top: 0.9rem; }
 .prompt-card { display: block; min-height: 0; }

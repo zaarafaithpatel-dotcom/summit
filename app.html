@@ -9,7 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-05a">
-  <link rel="stylesheet" href="styles.css?v=2026-12-06a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-06b">
 </head>
 <body>
   <header class="site-header">
@@ -41,7 +41,7 @@
   <main id="app">
     <!-- Age screen (B1: 13+ only, neutral age question) -->
     <section id="screen-age" class="screen" hidden>
-      <h1>Before you <em>start</em></h1>
+      <h1>Before you start</h1>
       <form id="age-form" class="stack">
         <label for="birth-year" class="field-label">What year were you born?</label>
         <select id="birth-year" required></select>
@@ -105,7 +105,7 @@
 
     <!-- Practice tab: pick any level and category -->
     <section id="screen-practice" class="screen" hidden>
-      <h1>Free <em>practice</em></h1>
+      <h1>Free practice</h1>
       <p class="lead">Pick any level and category. Each finished speech also climbs that level's mountain.</p>
 
       <fieldset class="choice-group">
@@ -144,8 +144,7 @@
 
     <!-- Drill: Cut the ums (D27, D34). Simple version: the user counts their own ums until AI checks arrive in week 3. -->
     <section id="screen-drill-intro" class="screen" hidden>
-      <p class="eyebrow">Drill: Cut the ums</p>
-      <h1>Pause instead of <em>saying "um"</em></h1>
+      <h1>Pause instead of saying "um"</h1>
       <p class="lead">When you feel an "um" coming, close your mouth and pause for a beat. A short silence sounds calm. An "um" sounds like you lost your place.</p>
       <p class="field-label">Your mini prompt</p>
       <div class="prompt-card"><p id="drill-prompt" class="prompt-text small"></p></div>
@@ -166,7 +165,6 @@
     </section>
 
     <section id="screen-drill-review" class="screen" hidden>
-      <p class="eyebrow">Drill: Cut the ums</p>
       <h1 id="drill-review-title">Count your ums</h1>
       <p class="lead">Listen back once and count every "um", "uh" and "er" you hear.</p>
       <div id="drill-audio" class="stack"></div>
@@ -191,8 +189,7 @@
     <!-- Lesson complete: shown once both parts of today's lesson (speech + drill) are done -->
     <section id="screen-lesson-done" class="screen" hidden>
       <div class="done-hero">
-        <p class="eyebrow">Today's lesson</p>
-        <h1 id="done-title" class="done-title">Lesson <em>complete</em></h1>
+        <h1 id="done-title" class="done-title">Lesson complete</h1>
         <p id="done-sub" class="lead">Speech and drill done. That's a full day of practice.</p>
       </div>
       <div class="done-tiles">
@@ -219,7 +216,6 @@
 
     <!-- Prompt roll -->
     <section id="screen-roll" class="screen" hidden>
-      <p class="eyebrow">Your prompt</p>
       <div class="prompt-card" aria-live="polite">
         <p id="roll-text" class="prompt-text"></p>
       </div>
@@ -275,7 +271,7 @@
     <section id="screen-review" class="screen" hidden>
       <div class="review-grid">
       <div class="review-col">
-      <h1>Nice <em>work</em></h1>
+      <h1>Nice work</h1>
       <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
       <p id="review-prompt" class="prompt-text small"></p>
       <dl class="stats">
@@ -308,7 +304,7 @@
   <!-- Quit confirmation (in-page, since the browser's confirm() can't be styled or trusted on every device) -->
   <div id="quit-confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="quit-title" hidden>
     <div class="confirm-card">
-      <h2 id="quit-title">Quit this <em>speech?</em></h2>
+      <h2 id="quit-title">Quit this speech?</h2>
       <p>It won't count as a step, and the recording is deleted.</p>
       <div class="row">
         <button id="confirm-quit-btn" class="btn btn-text btn-danger" type="button">Quit and delete</button>
