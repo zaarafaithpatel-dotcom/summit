@@ -48,9 +48,9 @@ a { color: inherit; }
 /* ---------- Hero ---------- */
 .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; background: #e3f3e7; color: #163a27; }
 .hero-art { position: absolute; left: 50%; bottom: 0; height: 100%; min-width: 100%; aspect-ratio: 16 / 9; transform: translateX(-50%); }
-.hero-clouds { animation: drift 80s linear infinite; }
-.hero-mist { animation: drift 60s linear infinite; }
-.hero-mist2 { animation: drift 34s linear infinite; }
+.hero-clouds { animation: drift 36s linear infinite; }
+.hero-mist { animation: drift 44s linear infinite; }
+.hero-mist2 { animation: drift 24s linear infinite; }
 .hero-flag { transform-box: fill-box; transform-origin: left center; animation: wave 2.4s ease-in-out infinite; }
 .hero-sun { transform-box: fill-box; transform-origin: center; animation: glow 10s ease-in-out infinite; }
 @keyframes drift { to { transform: translateX(-1600px); } }
