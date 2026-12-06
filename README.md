@@ -6,7 +6,7 @@ Impromptu speaking practice. Plain HTML, CSS and JavaScript. No build step, no p
 
 | File | What it does |
 |---|---|
-| `index.html` | Homepage (Dec 5): video hero, how it works, FAQ; styles in `landing.css`, script in `landing.js`, media in `assets/landing/` |
+| `index.html` | Homepage (Dec 5): drawn mountain hero (SVG, animated with CSS), how it works, FAQ; styles in `landing.css`, script in `landing.js`, media in `assets/landing/` |
 | `app.html` | The app: age check, Path and Practice tabs, prompt roll, prep, speaking, review (was `index.html` until Dec 5) |
 | `styles.css` | Green palette, light and dark mode (follows the device) |
 | `prompts.js` | Draft prompt bank and Level 2 follow-up questions. Edit this to add prompts. |

@@ -1,4 +1,4 @@
-// SUMMIT. homepage: reveals, hero video and lazy videos. All motion is CSS; this file only
+// SUMMIT. homepage: reveals and lazy videos (the hero is a drawn SVG animated by CSS). All motion is CSS; this file only
 // adds classes and loads/plays videos. Nothing moves when the visitor has reduce motion on.
 (function () {
   "use strict";
@@ -44,13 +44,6 @@
     });
   });
 
-  // Hero: the still poster shows at once; the loop plays only when motion is allowed.
-  var hero = document.getElementById("hero-video");
-  if (hero) {
-    tryPlay(hero);
-    document.addEventListener("visibilitychange", function () { if (document.hidden) hero.pause(); else tryPlay(hero); });
-  }
-
   // Videos below the first screen: no download until they are about to be seen.
   var lazy = document.querySelectorAll(".lazy-video");
   function load(video) {
@@ -77,6 +70,6 @@
     if (reduce.matches) {
       document.querySelectorAll("video").forEach(function (v) { v.pause(); });
       reveals.forEach(function (el) { el.classList.add("is-in"); });
-    } else if (hero) { tryPlay(hero); }
+    }
   });
 })();

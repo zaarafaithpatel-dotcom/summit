@@ -8,17 +8,35 @@
   <title>SUMMIT. Daily speaking practice for students</title>
   <meta name="description" content="Roll a random prompt, prep for a minute, speak, and climb your mountain. Short daily speaking reps for students.">
   <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-05a">
-  <link rel="preload" as="image" href="assets/landing/hero-poster.jpg">
-  <link rel="stylesheet" href="landing.css?v=2026-12-06a">
+  <link rel="stylesheet" href="landing.css?v=2026-12-06b">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="hero" aria-label="SUMMIT.">
-    <video class="hero-video" id="hero-video" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto" poster="assets/landing/hero-poster.jpg" aria-hidden="true">
-      <source src="assets/landing/hero.mp4" type="video/mp4">
-    </video>
-    <div class="hero-shade" aria-hidden="true"></div>
+    <svg class="hero-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0c9"/><stop offset=".55" stop-color="#e3f3e7"/><stop offset="1" stop-color="#f3faf4"/></linearGradient>
+        <linearGradient id="h-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc8ad"/><stop offset="1" stop-color="#cfe7d6"/></linearGradient>
+        <linearGradient id="h-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9c75"/><stop offset="1" stop-color="#86b796"/></linearGradient>
+        <linearGradient id="h-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6a48"/><stop offset="1" stop-color="#1f4d34"/></linearGradient>
+        <radialGradient id="h-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe9" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe9" stop-opacity="0"/></radialGradient>
+        <g id="cloud"><ellipse cx="0" cy="0" rx="120" ry="26" fill="#fff" opacity=".85"/><ellipse cx="-50" cy="-14" rx="60" ry="30" fill="#fff" opacity=".85"/><ellipse cx="40" cy="-18" rx="70" ry="34" fill="#fff" opacity=".9"/></g>
+        <g id="pine"><path d="M0 -60 L16 -20 L8 -22 L22 10 L-22 10 L-8 -22 L-16 -20 Z" fill="#173c28"/><rect x="-3" y="10" width="6" height="10" fill="#173c28"/></g>
+      </defs>
+      <rect width="1600" height="900" fill="url(#h-sky)"/>
+      <circle class="hero-sun" cx="1160" cy="210" r="220" fill="url(#h-sun)"/>
+      <g class="hero-clouds"><use href="#cloud" transform="translate(200 150) scale(1)"/><use href="#cloud" transform="translate(620 110) scale(0.8)"/><use href="#cloud" transform="translate(1020 190) scale(1.1)"/><use href="#cloud" transform="translate(1400 130) scale(0.9)"/><use href="#cloud" transform="translate(880 260) scale(0.7)"/><use href="#cloud" transform="translate(1800 150) scale(1)"/><use href="#cloud" transform="translate(2220 110) scale(0.8)"/><use href="#cloud" transform="translate(2620 190) scale(1.1)"/><use href="#cloud" transform="translate(3000 130) scale(0.9)"/><use href="#cloud" transform="translate(2480 260) scale(0.7)"/></g>
+      <path d="M0 560 L140 470 L260 520 L420 400 L560 470 L700 380 L860 470 L1000 420 L1180 330 L1340 440 L1480 400 L1600 450 L1600 900 L0 900 Z" fill="url(#h-far)"/>
+      <path d="M1180 330 L1218 362 L1200 372 L1184 360 L1162 376 L1150 356 Z" fill="#fff" opacity=".9"/>
+      <path d="M700 380 L728 402 L712 410 L700 402 L684 412 L676 398 Z" fill="#fff" opacity=".85"/>
+      <path d="M0 680 L180 560 L320 620 L520 470 L700 590 L860 520 L1040 610 L1220 520 L1400 600 L1600 540 L1600 900 L0 900 Z" fill="url(#h-mid)"/>
+      <path d="M520 470 L556 500 L540 506 L522 496 L500 510 L492 494 Z" fill="#f3faf4" opacity=".9"/>
+      <path d="M300 880 C 340 820, 300 780, 360 740 S 470 660, 430 620 S 500 540, 520 478" stroke="#f3faf4" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity=".85"/>
+      <g transform="translate(520 470)"><path d="M0 0 V-46" stroke="#f3faf4" stroke-width="4"/><path class="hero-flag" d="M0 -46 L34 -38 L0 -28 Z" fill="#f6d77a"/></g>
+      <path d="M0 900 L0 760 Q 200 700 380 740 T 760 720 T 1160 760 T 1600 720 L1600 900 Z" fill="url(#h-near)"/>
+      <g><use href="#pine" transform="translate(-10.0 788.4) scale(1.00)"/><use href="#pine" transform="translate(30.2 796.2) scale(1.17)"/><use href="#pine" transform="translate(68.6 802.8) scale(1.33)"/><use href="#pine" transform="translate(108.9 799.2) scale(1.25)"/><use href="#pine" transform="translate(150.3 780.9) scale(1.06)"/><use href="#pine" transform="translate(184.2 777.6) scale(0.84)"/><use href="#pine" transform="translate(219.7 763.7) scale(1.45)"/><use href="#pine" transform="translate(258.1 754.8) scale(1.16)"/><use href="#pine" transform="translate(296.5 772.4) scale(1.25)"/><use href="#pine" transform="translate(325.5 788.5) scale(1.44)"/><use href="#pine" transform="translate(357.4 788.5) scale(1.39)"/><use href="#pine" transform="translate(392.6 790.8) scale(1.01)"/><use href="#pine" transform="translate(430.6 791.3) scale(1.46)"/><use href="#pine" transform="translate(469.1 790.3) scale(1.41)"/><use href="#pine" transform="translate(495.2 768.9) scale(1.19)"/><use href="#pine" transform="translate(540.2 762.6) scale(0.94)"/><use href="#pine" transform="translate(584.2 753.5) scale(1.06)"/><use href="#pine" transform="translate(608.9 772.2) scale(1.45)"/><use href="#pine" transform="translate(648.3 773.9) scale(1.08)"/><use href="#pine" transform="translate(679.7 789.3) scale(1.10)"/><use href="#pine" transform="translate(716.7 798.5) scale(1.23)"/><use href="#pine" transform="translate(750.7 803.4) scale(1.12)"/><use href="#pine" transform="translate(799.3 788.2) scale(1.24)"/><use href="#pine" transform="translate(828.3 773.2) scale(1.28)"/><use href="#pine" transform="translate(872.8 762.0) scale(1.30)"/><use href="#pine" transform="translate(895.0 764.2) scale(1.05)"/><use href="#pine" transform="translate(932.6 766.9) scale(1.36)"/><use href="#pine" transform="translate(979.6 773.1) scale(1.37)"/><use href="#pine" transform="translate(999.6 790.4) scale(0.91)"/><use href="#pine" transform="translate(1035.6 807.8) scale(0.95)"/><use href="#pine" transform="translate(1082.6 787.9) scale(1.12)"/><use href="#pine" transform="translate(1117.9 777.9) scale(1.45)"/><use href="#pine" transform="translate(1159.7 780.7) scale(1.42)"/><use href="#pine" transform="translate(1196.2 769.1) scale(0.99)"/><use href="#pine" transform="translate(1214.2 757.5) scale(0.85)"/><use href="#pine" transform="translate(1250.0 771.7) scale(0.96)"/><use href="#pine" transform="translate(1300.8 781.0) scale(1.28)"/><use href="#pine" transform="translate(1326.8 800.1) scale(0.96)"/><use href="#pine" transform="translate(1365.5 805.8) scale(0.88)"/><use href="#pine" transform="translate(1403.8 785.0) scale(1.44)"/><use href="#pine" transform="translate(1442.7 793.3) scale(0.81)"/><use href="#pine" transform="translate(1484.0 766.3) scale(1.48)"/><use href="#pine" transform="translate(1513.3 767.3) scale(0.99)"/><use href="#pine" transform="translate(1542.5 756.8) scale(1.20)"/><use href="#pine" transform="translate(1575.0 775.0) scale(1.29)"/><use href="#pine" transform="translate(1624.3 781.5) scale(0.82)"/></g>
+    </svg>
 
     <nav class="nav" aria-label="Main">
       <a class="logo" href="#top" id="top">SUMMIT.</a>
@@ -143,6 +161,6 @@
     <a href="app.html#path">Open the app</a>
   </footer>
 
-  <script src="landing.js?v=2026-12-05c"></script>
+  <script src="landing.js?v=2026-12-06a"></script>
 </body>
 </html>
