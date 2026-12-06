@@ -188,9 +188,9 @@
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => resolve(discard ? null : new Blob(chunks, { type: recorder.mimeType || mimeType }));
     });
-    // No timeslice: one complete file when recording stops. Safari's audio/mp4 recorder can produce
-    // a file that only plays its first few seconds when it is built from 1-second chunks.
-    recorder.start();
+    // 1-second chunks: this is the setting that played back correctly on iPhone Safari.
+    // (Dec 5: recording without a timeslice gave a file iPhone Safari could not play.)
+    recorder.start(1000);
     state.recorder = recorder;
     return {
       stop: () => { if (recorder.state !== "inactive") recorder.stop(); return finished; },
@@ -607,6 +607,16 @@
     else note.textContent = "One step higher.";
   }
 
+  // If the browser can't play a recording back, say so plainly instead of showing a broken player.
+  function watchPlayback(audio) {
+    audio.addEventListener("error", () => {
+      const note = document.createElement("p");
+      note.className = "fine-print playback-note";
+      note.textContent = "This browser couldn't play the recording back. Your speech still counted. Try Chrome or Safari, or tell us which phone you're on.";
+      audio.replaceWith(note);
+    }, { once: true });
+  }
+
   // ---------- Review ----------
   function showReview() {
     releaseMicrophone();
@@ -647,6 +657,7 @@
       label.textContent = clip.label + " (" + formatTime(clip.seconds) + ")";
       const audio = document.createElement("audio");
       audio.controls = true;
+      watchPlayback(audio);
       audio.src = clip.url;
       audioWrap.append(label, audio);
     });
@@ -797,6 +808,7 @@
     label.textContent = clip.label + " (" + formatTime(clip.seconds) + ")";
     const audio = document.createElement("audio");
     audio.controls = true;
+    watchPlayback(audio);
     audio.src = clip.url;
     wrap.append(label, audio);
   }
