@@ -1,0 +1,15 @@
+{
+  "name": "summit-helper",
+  "private": true,
+  "description": "SUMMIT. helper: turns one recorded speech into a word-for-word transcript (Cloud Functions for Firebase).",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "test": "node --test",
+    "deploy": "firebase deploy --only functions,firestore"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

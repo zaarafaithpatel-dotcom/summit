@@ -1,0 +1,65 @@
+# SUMMIT. helper on Firebase
+
+The helper sits between the website and AssemblyAI so the API key never appears in the public site or repo. It replaces the Cloudflare Worker in `worker/` (decision D50, Dec 6). The `worker/` folder stays until the Firebase helper works, then it gets deleted.
+
+**Read before merging (B17):** this folder handles API keys and user audio.
+
+## What it does
+
+`transcribe` is a callable function. The website sends one recorded speech as `{ audioBase64, mimeType, inviteCode }` and gets back `{ text, words, durationSeconds, model }`. Each word is `{ text, start, end, confidence }`, with times in milliseconds. In order, it:
+
+1. **App Check:** rejects any call that doesn't come from our website. Each token works once.
+2. **Rate limit:** allows 5 speeches per minute per visitor. Visitors are counted in Firestore by a hash, never by their IP address.
+3. **Invite code:** checks the friends-test invite code. Real sign-in replaces it at launch.
+4. **Audio check:** accepts only real audio files up to 5 MB. It checks the file's first bytes, not just its label.
+5. **Transcription:** sends the audio to AssemblyAI STT-3.7 with filler words kept.
+6. **Cleanup:** deletes the transcript at AssemblyAI, which also deletes the uploaded audio, then returns the words.
+
+Nothing is stored, and it never logs audio, transcripts or keys.
+
+Tests: `cd functions && node --test`. These run 7 checks against a fake AssemblyAI.
+
+## Before anything: the Blaze plan (needs a parent)
+
+Cloud Functions only run on Firebase's pay-as-you-go **Blaze** plan, which needs a card. It includes a free monthly allowance: 2 million calls, 400,000 GB-seconds and 5 GB of outbound data. A friends test uses a tiny fraction of that.
+
+**Budget alerts don't stop charges**, so set both of these:
+
+- a **budget** of $10/month with email alerts (Google Cloud console > Billing > Budgets & alerts)
+- a **spend cap on Cloud Functions** in the Firebase console, which pauses the function if it reaches the budget
+
+The rate limit and `maxInstances: 5` limit the damage too.
+
+## Set it up (about 30 minutes, with Claude walking you through it)
+
+This step needs Terminal on the Mac: unlike Cloudflare, Firebase functions can't be pasted into a dashboard.
+
+1. **Create the project:** go to [console.firebase.google.com](https://console.firebase.google.com) > **Add project** > name it `summit-app`. Analytics can stay off, which keeps data collection down. A parent's Google account owns it (D36).
+2. **Upgrade to Blaze:** click **Upgrade** and add the parent's card. Then set the budget and the spend cap described above.
+3. **Firestore:** go to **Build > Firestore Database > Create database**. Choose a US location and start in **production mode**.
+   - The rules in `firestore.rules` block all access from the website.
+   - Then go to **Firestore > TTL** and add a policy on collection `rateLimits`, field `expireAt`, so old counters delete themselves.
+4. **App Check:** go to **Build > App Check > Apps**. Register a **web app** with **reCAPTCHA Enterprise** and the site `zaarafaithpatel-dotcom.github.io`. Copy the **site key**. It's public, so it's fine to send to Claude.
+5. **Install the tools:** install Node.js 22 from nodejs.org, then run in Terminal:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   ```
+6. **Connect this folder:** in Terminal, go to this `firebase` folder. Copy `.firebaserc.example` to `.firebaserc` and put in your project ID. Then run:
+   ```
+   cd functions && npm install && cd ..
+   ```
+7. **Add the secrets:** type each value when Terminal asks. Never paste them into chat, the website or GitHub.
+   ```
+   firebase functions:secrets:set ASSEMBLYAI_API_KEY
+   firebase functions:secrets:set INVITE_CODE
+   ```
+8. **Deploy:**
+   ```
+   firebase deploy --only functions,firestore
+   ```
+9. **Finish:** send Claude the **App Check site key** and your **web app config** (Project settings > Your apps). That config is public by design. Claude then connects `transcribe-test.html`.
+
+## AssemblyAI spending
+
+AssemblyAI with no card on file can only use its free credit, so the most anyone could burn is that credit.
