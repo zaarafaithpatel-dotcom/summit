@@ -645,3 +645,6 @@ main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
 .prompt-card { display: block; min-height: 0; }
 #screen-roll .prompt-card { min-height: 9rem; }
 #drill-prompt.prompt-text { color: var(--text); font-weight: 700; }
+/* Home link (Dec 5): the logo and a Home tab lead back to the homepage */
+a.logo { text-decoration: none; }
+a.logo:hover { opacity: .8; }
