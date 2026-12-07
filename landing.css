@@ -65,7 +65,7 @@ a { color: inherit; }
 .hero-copy { text-align: center; max-width: 900px; margin: clamp(36px, 8vh, 96px) auto 0; padding: 0 var(--gutter); }
 .hero-sub { font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 36rem; margin: 22px auto 0; color: #24473a; font-weight: 500; }
 .hero-actions { display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 30px; }
-.hero-note { margin: 18px 0 0; font-size: 0.9rem; color: #335a46; font-weight: 500; }
+.hero-note { display: inline-block; margin: 18px 0 0; padding: 6px 12px; border-radius: 10px; background: rgba(244, 250, 245, 0.92); box-shadow: 0 1px 0 rgba(19, 38, 27, 0.08); font-size: 0.9rem; color: var(--ink); font-weight: 600; }
 @media (max-width: 560px) { .nav-links a:not(.btn) { display: none; } }
 
 /* ---------- Logo strip (a looping marquee of speaking situations) ---------- */
