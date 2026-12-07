@@ -1,0 +1,11 @@
+rules_version = '2';
+// SUMMIT. Firestore rules. Default: nobody can read or write from the website.
+// The helper reaches Firestore with admin access (rate-limit counters only), which these rules don't affect.
+// Week 6 accounts will add per-user rules here, reviewed in the D35 security check.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
