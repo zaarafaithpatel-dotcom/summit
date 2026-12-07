@@ -4,7 +4,7 @@ The whole website moves from GitHub Pages to **Firebase Hosting** (decision D52,
 
 ## Move the website (free Spark plan, no card needed)
 
-1. **Create the project:** go to [console.firebase.google.com](https://console.firebase.google.com) > **Add project** > `summit-app`. Analytics can stay off. A parent's Google account owns it (D36).
+1. **Create the project:** go to [console.firebase.google.com](https://console.firebase.google.com) > **Add project** > `summit-app`. Analytics can stay off. A parent's Google account owns it (D36). Done Dec 7: the project ID is `summit-app-c1417`.
 2. **Install the tools:** install Node.js 22 from nodejs.org, then run in Terminal:
    ```
    npm install -g firebase-tools
@@ -16,7 +16,7 @@ The whole website moves from GitHub Pages to **Firebase Hosting** (decision D52,
    - Say **No** to running a build script and **No** to overwriting `firebase.json` or the workflow.
 
    This creates the `FIREBASE_SERVICE_ACCOUNT` secret on GitHub for you. If it names the secret differently, tell Claude.
-4. **Set the project ID:** on GitHub, go to **Settings > Secrets and variables > Actions > Variables > New variable**. Name it `FIREBASE_PROJECT_ID` and set it to your project ID. From then on, every push to `main` deploys to `https://YOUR-PROJECT.web.app`.
+4. **Set the project ID:** on GitHub, go to **Settings > Secrets and variables > Actions > Variables > New variable**. Name it `FIREBASE_PROJECT_ID` and set it to `summit-app-c1417`. From then on, every push to `main` deploys to `https://summit-app-c1417.web.app`.
 5. **Check the new site:** open the new address on your phone, try a speech, and tell Claude it works.
 6. **Turn off the old site:** Claude adds a one-line redirect page at the old GitHub address. Then you turn GitHub Pages off in repo **Settings > Pages**.
 
@@ -75,7 +75,7 @@ The rate limit and `maxInstances: 5` limit the damage too.
 
 This step needs Terminal on the Mac: unlike Cloudflare, Firebase functions can't be pasted into a dashboard.
 
-1. **Create the project:** go to [console.firebase.google.com](https://console.firebase.google.com) > **Add project** > name it `summit-app`. Analytics can stay off, which keeps data collection down. A parent's Google account owns it (D36).
+1. **Create the project:** go to [console.firebase.google.com](https://console.firebase.google.com) > **Add project** > name it `summit-app`. Analytics can stay off, which keeps data collection down. A parent's Google account owns it (D36). Done Dec 7: `summit-app-c1417`.
 2. **Upgrade to Blaze:** click **Upgrade** and add the parent's card. Then set the budget and the spend cap described above.
 3. **Firestore:** go to **Build > Firestore Database > Create database**. Choose a US location and start in **production mode**.
    - The rules in `firestore.rules` block all access from the website.
@@ -86,7 +86,7 @@ This step needs Terminal on the Mac: unlike Cloudflare, Firebase functions can't
    npm install -g firebase-tools
    firebase login
    ```
-6. **Connect this folder:** in Terminal, go to this `firebase` folder. Copy `.firebaserc.example` to `.firebaserc` and put in your project ID. Then run:
+6. **Connect this folder:** in Terminal, go to this `firebase` folder. Copy `.firebaserc.example` (in the repository root) to `.firebaserc` and put in `summit-app-c1417`. Then run:
    ```
    cd functions && npm install && cd ..
    ```
