@@ -72,4 +72,34 @@
       reveals.forEach(function (el) { el.classList.add("is-in"); });
     }
   });
+
+  // Hero title scrolls off: it rises faster than the page and fades as it leaves (founder pick, Dec 7).
+  // With reduce motion on, it only fades. The entrance animation is cleared first so it can't hold the title in place.
+  (function () {
+    var hero = document.querySelector(".hero");
+    var title = hero && hero.querySelector(".display");
+    if (!title) return;
+    var rest = Array.prototype.slice.call(hero.querySelectorAll(".hero-sub, .hero-note, .hero-actions"));
+    var all = [title].concat(rest);
+    var ready = false, queued = false;
+    function clamp(v) { return Math.min(1, Math.max(0, v)); }
+    function update() {
+      queued = false;
+      if (!ready) return;
+      var y = window.scrollY, h = hero.offsetHeight || 1;
+      var p = clamp(y / (h * 0.6));
+      if (reduce.matches) {
+        title.style.transform = "";
+        title.style.opacity = String(1 - p);
+        rest.forEach(function (el) { el.style.transform = ""; el.style.opacity = String(1 - clamp(y / (h * 0.5))); });
+        return;
+      }
+      title.style.transform = "translateY(" + (-y * 0.9) + "px) scale(" + (1 - 0.08 * p) + ")";
+      title.style.opacity = String(1 - p * 0.6);
+      rest.forEach(function (el) { el.style.transform = "translateY(" + (-y * 0.35) + "px)"; el.style.opacity = String(1 - clamp(y / (h * 0.5))); });
+    }
+    function start() { if (ready) return; ready = true; all.forEach(function (el) { el.style.animation = "none"; }); update(); }
+    window.setTimeout(start, 1300);
+    window.addEventListener("scroll", function () { if (!ready) start(); if (!queued) { queued = true; window.requestAnimationFrame(update); } }, { passive: true });
+  })();
 })();
