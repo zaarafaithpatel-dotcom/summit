@@ -141,3 +141,8 @@ a { color: inherit; }
   /* Keep the flag-topped peak in view on narrow screens. */
   .hero-art { left: 30%; transform: translateX(-30%); }
 }
+
+/* Illustrated detail (direction B, Dec 7) */
+.feature-icon { display: block; width: 88px; height: 72px; margin: 0 0 14px; }
+.how { position: relative; }
+.how::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: repeating-radial-gradient(circle at 82% 22%, transparent 0 26px, rgba(31, 77, 54, 0.07) 26px 27px); -webkit-mask-image: radial-gradient(ellipse at 82% 22%, #000 0, transparent 70%); mask-image: radial-gradient(ellipse at 82% 22%, #000 0, transparent 70%); }
