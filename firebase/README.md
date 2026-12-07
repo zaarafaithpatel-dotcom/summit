@@ -58,6 +58,17 @@ Cloud Functions only run on Firebase's pay-as-you-go **Blaze** plan, which needs
 - a **budget** of $10/month with email alerts (Google Cloud console > Billing > Budgets & alerts)
 - a **spend cap on Cloud Functions** in the Firebase console, which pauses the function if it reaches the budget
 
+### Setting the Cloud Functions spend cap (checked Dec 7, 2026)
+
+Firebase console > **Settings** (gear) > **Usage and billing** > **Details & settings** > **Service-level spend caps** card. Enter a monthly amount for **Cloud Functions for Firebase** and click **Configure**. The person doing this needs Billing Account Administrator or Project Owner, so it's the parent's Google account (D36).
+
+- **Recommended amount: $5 a month.** A friends test should cost close to $0 inside the free allowance, so $5 only trips if something goes wrong.
+- **50% and 80%:** warning emails. **100%:** Cloud Functions pause for the rest of the month. Speeches can't be transcribed until it's lifted (Lift button; up to an hour to restart). Nothing is deleted.
+- **It is not a hard cap.** Google says enforcement can lag by several minutes and that lag is billed, which is why the amount sits well under the $10 budget.
+- **What it doesn't cover:** Firestore and phone sign-in (SMS). Our Firestore use is a few tiny rate-limit counters, well inside the free daily quota. SMS sign-in is not built (D48) and gets its own check before it is.
+- **Status:** Preview feature, so Google can change it. Re-check this page before setting up: https://firebase.google.com/docs/projects/billing/spend-caps
+- **Not used:** Google's "disable billing automatically" script. It shuts down every service in the project and Google warns resources "might be irretrievably deleted", which is too blunt for us.
+
 The rate limit and `maxInstances: 5` limit the damage too.
 
 ## Set it up (about 30 minutes, with Claude walking you through it)
