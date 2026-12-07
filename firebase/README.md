@@ -15,7 +15,7 @@ The whole website moves from GitHub Pages to **Firebase Hosting** (decision D52,
    - Repository: `zaarafaithpatel-dotcom/summit`.
    - Say **No** to running a build script and **No** to overwriting `firebase.json` or the workflow.
 
-   This creates the `FIREBASE_SERVICE_ACCOUNT` secret on GitHub for you. If it names the secret differently, tell Claude.
+   This creates the `FIREBASE_SERVICE_ACCOUNT_SUMMIT_APP_C1417` secret on GitHub for you; the workflow reads that name. If it names the secret differently, tell Claude.
 4. **Set the project ID:** on GitHub, go to **Settings > Secrets and variables > Actions > Variables > New variable**. Name it `FIREBASE_PROJECT_ID` and set it to `summit-app-c1417`. From then on, every push to `main` deploys to `https://summit-app-c1417.web.app`.
 5. **Check the new site:** open the new address on your phone, try a speech, and tell Claude it works.
 6. **Turn off the old site:** Claude adds a one-line redirect page at the old GitHub address. Then you turn GitHub Pages off in repo **Settings > Pages**.
