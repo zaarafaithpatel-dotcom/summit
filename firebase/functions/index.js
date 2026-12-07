@@ -42,7 +42,8 @@ exports.transcribe = onCall(
     timeoutSeconds: 120,
     memory: "256MiB",
     maxInstances: 5,
-    cors: ["https://zaarafaithpatel-dotcom.github.io"],
+    // Our sites only. Change "summit-app" if the Firebase project ID ends up different.
+    cors: ["https://zaarafaithpatel-dotcom.github.io", /^https:\/\/summit-app\.(web\.app|firebaseapp\.com)$/],
   },
   async (request) => {
     const ip = (request.rawRequest && request.rawRequest.ip) || "unknown";

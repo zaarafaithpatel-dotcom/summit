@@ -15,7 +15,8 @@ Impromptu speaking practice. Plain HTML, CSS and JavaScript. No build step, no p
 | `metrics.js` | Filler, pace and pause counts from a transcript (plain code, no AI) |
 | `transcribe-test.html` | Week 2 test page: record, transcribe through the helper, see counts |
 | `e2-device-check.html` | Microphone check (E2) |
-| `worker/` | Cloudflare helper that keeps API keys secret (runs on Cloudflare, not GitHub Pages) |
+| `firebase.json`, `firebase/`, `.github/workflows/firebase-hosting.yml` | Firebase Hosting (the website, D52) and Cloud Functions (the AI helper, D50); see `firebase/README.md` |
+| `worker/` | Old Cloudflare helper, replaced by Firebase; deleted once Firebase works. Cloudflare helper that keeps API keys secret (runs on Cloudflare, not GitHub Pages) |
 
 ## Try it on your computer
 

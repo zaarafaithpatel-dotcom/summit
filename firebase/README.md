@@ -1,4 +1,34 @@
-# SUMMIT. helper on Firebase
+# SUMMIT. on Firebase
+
+The whole website moves from GitHub Pages to **Firebase Hosting** (decision D52, Dec 6). The AI helper moves from the Cloudflare Worker to **Cloud Functions** (D50). The code still lives in this GitHub repository: every push to `main` deploys the site to Firebase automatically.
+
+## Move the website (free Spark plan, no card needed)
+
+1. **Create the project:** go to [console.firebase.google.com](https://console.firebase.google.com) > **Add project** > `summit-app`. Analytics can stay off. A parent's Google account owns it (D36).
+2. **Install the tools:** install Node.js 22 from nodejs.org, then run in Terminal:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   ```
+3. **Connect GitHub:** in Terminal, inside this repository, run `firebase init hosting:github`.
+   - Pick the project.
+   - Repository: `zaarafaithpatel-dotcom/summit`.
+   - Say **No** to running a build script and **No** to overwriting `firebase.json` or the workflow.
+
+   This creates the `FIREBASE_SERVICE_ACCOUNT` secret on GitHub for you. If it names the secret differently, tell Claude.
+4. **Set the project ID:** on GitHub, go to **Settings > Secrets and variables > Actions > Variables > New variable**. Name it `FIREBASE_PROJECT_ID` and set it to your project ID. From then on, every push to `main` deploys to `https://YOUR-PROJECT.web.app`.
+5. **Check the new site:** open the new address on your phone, try a speech, and tell Claude it works.
+6. **Turn off the old site:** Claude adds a one-line redirect page at the old GitHub address. Then you turn GitHub Pages off in repo **Settings > Pages**.
+
+**What Firebase Hosting adds:**
+
+- Real security headers that GitHub Pages can't send: no framing (stops clickjacking), forced HTTPS, a microphone permission only for our own site, and no referrer.
+- An address without your name in it (P14).
+- Room for a custom domain later.
+
+**Free plan limit:** 360 MB of data transfer a day. That's about 700 homepage visits, since the app videos only load when someone scrolls to them. On Spark, going over shuts Hosting off for the rest of the month, so switch to Blaze before the Dec 22 reveal if a post might go viral.
+
+# AI helper (Cloud Functions)
 
 The helper sits between the website and AssemblyAI so the API key never appears in the public site or repo. It replaces the Cloudflare Worker in `worker/` (decision D50, Dec 6). The `worker/` folder stays until the Firebase helper works, then it gets deleted.
 
