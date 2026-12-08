@@ -7,7 +7,13 @@
 //   - appCheckSiteKey: Build > App Check > Apps > your web app (reCAPTCHA Enterprise site key)
 // Until both are filled in, the transcription test page shows a "not connected yet" note and sends nothing.
 window.SUMMIT_FIREBASE = {
-  config: null, // e.g. { apiKey: "...", authDomain: "summit-app-c1417.firebaseapp.com", projectId: "summit-app-c1417", appId: "..." }
+  config: {
+    apiKey: "", // still needed from the founder (Project settings > Your apps > Config)
+    authDomain: "summit-app-c1417.firebaseapp.com",
+    projectId: "summit-app-c1417",
+    messagingSenderId: "403504827492",
+    appId: "1:403504827492:web:635af27bf2fce5d3bae371",
+  },
   appCheckSiteKey: "",
   functionsRegion: "us-central1",
 };
