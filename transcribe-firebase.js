@@ -23,9 +23,11 @@ async function connect() {
     import(CDN + "firebase-functions.js"),
   ]);
   const app = initializeApp(settings.config);
+  // Auto-refresh stays off: every call below fetches its own single-use token anyway, and background
+  // refreshes (about twice an hour per open page) would spend reCAPTCHA assessments for nothing.
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(settings.appCheckSiteKey),
-    isTokenAutoRefreshEnabled: true,
+    isTokenAutoRefreshEnabled: false,
   });
   const functions = getFunctions(app, settings.functionsRegion || "us-central1");
   callTranscribe = httpsCallable(functions, "transcribe", { limitedUseAppCheckTokens: true, timeout: 130000 });
