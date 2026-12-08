@@ -80,7 +80,8 @@ This step needs Terminal on the Mac: unlike Cloudflare, Firebase functions can't
 3. **Firestore:** go to **Build > Firestore Database > Create database**. Choose a US location and start in **production mode**.
    - The rules in `firestore.rules` block all access from the website.
    - Then go to **Firestore > TTL** and add a policy on collection `rateLimits`, field `expireAt`, so old counters delete themselves.
-4. **App Check:** go to **Build > App Check > Apps**. Register a **web app** with **reCAPTCHA Enterprise** and the site `zaarafaithpatel-dotcom.github.io`. Copy the **site key**. It's public, so it's fine to send to Claude.
+4. **App Check:** go to **Build > App Check > Apps**. Register a **web app** with **reCAPTCHA Enterprise**. When it asks for domains, add all three: `zaarafaithpatel-dotcom.github.io`, `summit-app-c1417.web.app` and `summit-app-c1417.firebaseapp.com` (so the check keeps working after the Hosting move). Don't add `localhost`. Copy the **site key**. It's public, so it's fine to send to Claude.
+   - Then go to [Google Cloud IAM](https://console.cloud.google.com/iam-admin/iam?project=summit-app-c1417), find the **Default compute service account**, click the pencil, and add the role **Firebase App Check Token Verifier**. The helper uses single-use App Check tokens (replay protection), and Google's docs say the function's service account needs this role to check them (checked Dec 8, 2026: https://firebase.google.com/docs/app-check/cloud-functions).
 5. **Install the tools:** install Node.js 22 from nodejs.org, then run in Terminal:
    ```
    npm install -g firebase-tools
@@ -99,7 +100,7 @@ This step needs Terminal on the Mac: unlike Cloudflare, Firebase functions can't
    ```
    firebase deploy --only functions,firestore
    ```
-9. **Finish:** send Claude the **App Check site key** and your **web app config** (Project settings > Your apps). That config is public by design. Claude then connects `transcribe-test.html`.
+9. **Finish:** send Claude the **App Check site key** and your **web app config** (Project settings > Your apps). That config is public by design. Claude puts both in `firebase-config.js` (the test page is already wired to the helper and waits only for these two values).
 
 ## AssemblyAI spending
 
