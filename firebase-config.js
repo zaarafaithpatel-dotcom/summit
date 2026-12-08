@@ -1,0 +1,13 @@
+// Public Firebase settings for SUMMIT. (D54). These values are public by design: Firebase web config
+// and the App Check site key are meant to sit in website code. They are NOT secrets.
+// The AssemblyAI key and the invite code stay in Secret Manager and never go in this file.
+//
+// Fill in from the Firebase console once, then push:
+//   - config: Project settings > Your apps > Web app > "SDK setup and configuration" > Config
+//   - appCheckSiteKey: Build > App Check > Apps > your web app (reCAPTCHA Enterprise site key)
+// Until both are filled in, the transcription test page shows a "not connected yet" note and sends nothing.
+window.SUMMIT_FIREBASE = {
+  config: null, // e.g. { apiKey: "...", authDomain: "summit-app-c1417.firebaseapp.com", projectId: "summit-app-c1417", appId: "..." }
+  appCheckSiteKey: "",
+  functionsRegion: "us-central1",
+};

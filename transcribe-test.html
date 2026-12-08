@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SUMMIT. transcription test</title>
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://*.workers.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; connect-src https://us-central1-summit-app-c1417.cloudfunctions.net https://content-firebaseappcheck.googleapis.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.gstatic.com; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
   /* Week 2 transcription test page (D20, D26). Internal tool, not part of the user-facing app.
-     The recording goes to our Cloudflare helper, then to AssemblyAI, and is deleted there after transcribing.
+     The recording goes to our Firebase helper (Cloud Function), then to AssemblyAI, and is deleted there after transcribing.
      Nothing is saved in this page. */
   :root {
     --bg: #f6faf7; --surface: #ffffff; --text: #17261d; --muted: #5b6e62;
@@ -64,14 +64,10 @@
   <section class="card stack" aria-labelledby="setup-h">
     <h2 id="setup-h">1. Setup</h2>
     <div>
-      <label for="helper-url">Helper address</label>
-      <input id="helper-url" type="url" placeholder="https://summit-helper.YOUR-SUBDOMAIN.workers.dev" autocomplete="off">
-    </div>
-    <div>
       <label for="invite">Invite code</label>
       <input id="invite" type="password" autocomplete="off">
     </div>
-    <p class="fine">The helper address is remembered in this browser. The invite code is not.</p>
+    <p class="fine">The invite code is never saved in this browser.</p>
   </section>
 
   <section class="card" aria-labelledby="rec-h">
@@ -88,8 +84,8 @@
 
   <section class="card" aria-labelledby="send-h">
     <h2 id="send-h">3. Send</h2>
-    <div id="turnstile-box"></div>
-    <p id="turnstile-note" class="fine" hidden>The human check isn't set up on this page yet (no site key), so the helper will refuse requests.</p>
+    <p id="connect-note" class="fine" hidden>Not connected yet: the Firebase settings (web config and App Check site key) haven't been added to this page, so nothing can be sent.</p>
+    <p class="fine">This page is protected by reCAPTCHA Enterprise (Google's invisible website check).</p>
     <div class="row"><button id="send-btn" type="button" disabled>Transcribe</button></div>
     <p id="send-status" class="status" role="status"></p>
   </section>
@@ -113,6 +109,8 @@
 </main>
 
 <script src="metrics.js"></script>
+<script src="firebase-config.js"></script>
 <script src="transcribe-test.js"></script>
+<script type="module" src="transcribe-firebase.js"></script>
 </body>
 </html>

@@ -1,39 +1,24 @@
 // Script for transcribe-test.html (kept in its own file so the page can block inline scripts).
+// Sends the recording to the Firebase helper through transcribe-firebase.js (D50, D54).
 (function () {
   "use strict";
-  // Fill in after creating the Turnstile widget in Cloudflare (Turnstile > Add widget). The site key is public; the secret is not.
-  var TURNSTILE_SITE_KEY = "";
   var MAX_SECONDS = 120;
 
   var $ = function (id) { return document.getElementById(id); };
-  var urlInput = $("helper-url"), inviteInput = $("invite");
+  var inviteInput = $("invite");
   var recBtn = $("rec-btn"), stopBtn = $("stop-btn"), sendBtn = $("send-btn");
   var recorder = null, chunks = [], blob = null, stream = null, tick = null, startedAt = 0;
-  var turnstileToken = "", widgetId = null;
 
-  try { urlInput.value = localStorage.getItem("summit.helperUrl") || ""; } catch (e) {}
-  urlInput.addEventListener("change", function () { try { localStorage.setItem("summit.helperUrl", urlInput.value.trim()); } catch (e) {} });
-
-  // ---------- Turnstile ----------
-  if (TURNSTILE_SITE_KEY) {
-    window.onTurnstileLoad = function () {
-      widgetId = window.turnstile.render("#turnstile-box", {
-        sitekey: TURNSTILE_SITE_KEY,
-        action: "transcribe", // the helper only accepts tokens for this action
-        callback: function (t) { turnstileToken = t; updateSend(); },
-        "expired-callback": function () { turnstileToken = ""; updateSend(); },
-        "error-callback": function () { turnstileToken = ""; updateSend(); },
-      });
-    };
-    var s = document.createElement("script");
-    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
-    s.async = true; s.defer = true;
-    document.head.appendChild(s);
-  } else {
-    $("turnstile-note").hidden = false;
+  // The Firebase connection (transcribe-firebase.js) loads as a module, after this script.
+  function helper() { return window.SummitTranscribe || null; }
+  function showConnection() {
+    var h = helper();
+    $("connect-note").hidden = !(h && !h.ready);
+    updateSend();
   }
+  window.addEventListener("summit-transcribe-ready", showConnection);
 
-  function updateSend() { sendBtn.disabled = !(blob && (turnstileToken || !TURNSTILE_SITE_KEY)); }
+  function updateSend() { var h = helper(); sendBtn.disabled = !(blob && h && h.ready); }
 
   // ---------- Recording ----------
   function pickType() {
@@ -84,30 +69,21 @@
 
   // ---------- Send ----------
   sendBtn.addEventListener("click", async function () {
-    var base = urlInput.value.trim().replace(/\/+$/, "");
     var status = $("send-status");
     status.className = "status";
-    if (!/^https:\/\//.test(base)) { status.textContent = "Enter the helper address (it starts with https://)."; status.className = "status warn"; return; }
     if (!inviteInput.value) { status.textContent = "Enter the invite code."; status.className = "status warn"; return; }
+    var h = helper();
+    if (!h || !h.ready) { status.textContent = "This page isn't connected to Firebase yet."; status.className = "status warn"; return; }
     sendBtn.disabled = true;
     status.textContent = "Transcribing... this usually takes 5 to 20 seconds.";
     try {
-      var res = await fetch(base + "/transcribe", {
-        method: "POST",
-        headers: { "Content-Type": blob.type || "audio/webm", "X-Invite-Code": inviteInput.value, "X-Turnstile-Token": turnstileToken },
-        body: blob,
-      });
-      var data = await res.json().catch(function () { return {}; });
-      if (!res.ok) throw new Error(data.error || ("The helper answered " + res.status + "."));
+      var data = await h.send(blob, inviteInput.value);
       showResults(data);
       status.textContent = "Done. The transcript was deleted from AssemblyAI after this.";
     } catch (err) {
-      status.textContent = err.message || "Couldn't reach the helper. Check the address and your connection.";
+      status.textContent = (err && err.message) || "Couldn't reach the helper. Check your connection.";
       status.className = "status warn";
     } finally {
-      // Turnstile tokens work once, so get a fresh one for the next try.
-      turnstileToken = "";
-      if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId);
       updateSend();
     }
   });
