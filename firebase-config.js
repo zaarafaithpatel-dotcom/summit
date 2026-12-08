@@ -8,9 +8,10 @@
 // Until both are filled in, the transcription test page shows a "not connected yet" note and sends nothing.
 window.SUMMIT_FIREBASE = {
   config: {
-    apiKey: "", // still needed from the founder (Project settings > Your apps > Config)
+    apiKey: "AIzaSyC9srmpCSGJnrgdDz4-u6-7w7xGC6A9I1Q", // public web key (identifies the project; App Check and the invite code protect the helper)
     authDomain: "summit-app-c1417.firebaseapp.com",
     projectId: "summit-app-c1417",
+    storageBucket: "summit-app-c1417.firebasestorage.app",
     messagingSenderId: "403504827492",
     appId: "1:403504827492:web:635af27bf2fce5d3bae371",
   },
