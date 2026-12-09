@@ -104,3 +104,15 @@ This step needs Terminal on the Mac: unlike Cloudflare, Firebase functions can't
 ## AssemblyAI spending
 
 AssemblyAI with no card on file can only use its free credit, so the most anyone could burn is that credit.
+
+## AI feedback (week 3 draft, not deployed)
+
+`functions/lib/feedback.js` turns one transcript plus the code-counted numbers (ums, pace, pauses) into the
+lesson from B10: 1 strength, 2 fixes, 1 drill, each tied to an exact quote from the speech.
+
+- Not wired into `index.js` yet, so deploying the helper does not deploy it and needs no OpenAI key.
+- The model is a setting: E3 (D41) picks gpt-6.1-terra or the cheapest GPT-6.2 model. Paying for OpenAI needs the founder's approval (D20).
+- No score from the AI (D12). Nothing kept at OpenAI (`store: false`). Speeches under 25 words skip the AI call.
+- The transcript is fenced as data, the answer must match a fixed shape, and any quote that isn't really in the speech is dropped (D35).
+- Before going live: check the request shape against OpenAI's current Responses API docs, add an OPENAI_API_KEY secret, wire a `feedback` callable with App Check, the invite code and the D33 daily limit, and run E3 and E5.
+- Tests: `node --test` from `firebase/functions` (fake OpenAI, no network).
