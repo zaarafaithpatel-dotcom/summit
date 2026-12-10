@@ -109,10 +109,18 @@ AssemblyAI with no card on file can only use its free credit, so the most anyone
 
 `functions/lib/feedback.js` turns one transcript plus the code-counted numbers (ums, pace, pauses) into the
 lesson from B10: 1 strength, 2 fixes, 1 drill, each tied to an exact quote from the speech.
+`index.js` exports it as the `feedback` callable (founder approved wiring it on this branch, Dec 9).
 
-- Not wired into `index.js` yet, so deploying the helper does not deploy it and needs no OpenAI key.
-- The model is a setting: E3 (D41) picks gpt-6.1-terra or the cheapest GPT-6.2 model. Paying for OpenAI needs the founder's approval (D20).
+- **This branch is not merged into main.** Thursday's helper deploy comes from main and only has `transcribe`.
+  If you ever deploy from this branch before OpenAI is approved, use `firebase deploy --only functions:transcribe`,
+  because `feedback` needs the OPENAI_API_KEY secret and asks for FEEDBACK_MODEL.
+- Protection: App Check with single-use tokens, the invite code (AI coaching is invite-only until accounts, D56),
+  5 calls a minute, and the D33 daily limit of 1 speech + 1 drill AI check per visitor per day (Los Angeles days).
+  Until accounts, "a visitor" is a salted hash of the IP, so friends on one Wi-Fi share one allowance.
+  A failed or skipped AI call gives the allowance back.
+- Add a Firestore TTL policy on collection `dailyAi`, field `expireAt` (same as `rateLimits`).
+- The model is a setting (FEEDBACK_MODEL, no default): E3 (D41) picks gpt-6.1-terra or the cheapest GPT-6.2 model. Paying for OpenAI needs the founder's approval (D20).
 - No score from the AI (D12). Nothing kept at OpenAI (`store: false`). Speeches under 25 words skip the AI call.
 - The transcript is fenced as data, the answer must match a fixed shape, and any quote that isn't really in the speech is dropped (D35).
-- Before going live: check the request shape against OpenAI's current Responses API docs, add an OPENAI_API_KEY secret, wire a `feedback` callable with App Check, the invite code and the D33 daily limit, and run E3 and E5.
+- Before going live: check the request shape against OpenAI's current Responses API docs, set a spending limit in the OpenAI account, run E3 and E5.
 - Tests: `node --test` from `firebase/functions` (fake OpenAI, no network).
