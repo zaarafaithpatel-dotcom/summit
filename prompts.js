@@ -86,7 +86,7 @@ const PROMPTS = [
   { category: "persuasive", text: "Should schools teach students how to spot fake news?", draft: true },
   { category: "persuasive", text: "Is it better to plan your future or take it one day at a time?", draft: true },
   { category: "persuasive", text: "Should field trips happen every month?", draft: true },
-  { category: "persuasive", text: "Should all restaurants post how many calories their food has?", draft: true },
+  { category: "persuasive", text: "Should every school have its own garden?", draft: true },
   { category: "persuasive", text: "Should students have a say in what the school lunch menu is?", draft: true },
   // Fun and humorous (drafts)
   { category: "fun", text: "Convince us that Mondays deserve more respect.", draft: true },
