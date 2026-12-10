@@ -93,6 +93,38 @@
       : PROMPTS.filter((p) => p.category === state.category);
   }
 
+  // ---------- No repeat prompts (founder approved Dec 9) ----------
+  // Prompts shown on this device are remembered (by their text, in this browser only) and skipped
+  // until every prompt in the current pool has been seen. Then that pool starts fresh.
+  const SEEN_KEY = "summit.seenPrompts";
+  const SEEN_MAX = 500;
+
+  function readSeenPrompts() {
+    try {
+      const list = JSON.parse(safeStorageGet(SEEN_KEY) || "[]");
+      return Array.isArray(list) ? list.filter((t) => typeof t === "string") : [];
+    } catch (e) { return []; }
+  }
+
+  function rememberPrompt(prompt) {
+    const seen = readSeenPrompts().filter((t) => t !== prompt.text);
+    seen.push(prompt.text);
+    safeStorageSet(SEEN_KEY, JSON.stringify(seen.slice(-SEEN_MAX)));
+  }
+
+  function pickFreshPrompt(pool, avoid) {
+    const seen = new Set(readSeenPrompts());
+    let fresh = pool.filter((p) => !seen.has(p.text) && p !== avoid);
+    if (fresh.length === 0) {
+      // Everything in this pool has been seen: forget this pool's prompts and start over.
+      const poolTexts = new Set(pool.map((p) => p.text));
+      safeStorageSet(SEEN_KEY, JSON.stringify(readSeenPrompts().filter((t) => !poolTexts.has(t))));
+      fresh = pool.filter((p) => p !== avoid);
+      if (fresh.length === 0) fresh = pool;
+    }
+    return fresh[Math.floor(Math.random() * fresh.length)];
+  }
+
   function clearTimer() {
     if (state.timerId) {
       clearInterval(state.timerId);
@@ -241,7 +273,7 @@
   function rollPrompt() {
     showScreen("roll");
     const pool = promptPool();
-    const finalPrompt = pickRandom(pool, state.prompt);
+    const finalPrompt = pickFreshPrompt(pool, state.prompt);
     const card = document.querySelector(".prompt-card");
     const text = $("roll-text");
     $("roll-actions").hidden = true;
@@ -250,6 +282,7 @@
       card.classList.remove("rolling");
       text.textContent = finalPrompt.text;
       state.prompt = finalPrompt;
+      rememberPrompt(finalPrompt);
       const reroll = $("reroll-btn");
       reroll.disabled = state.rerollsLeft < 1;
       reroll.textContent = state.rerollsLeft > 0 ? "Reroll (1 left)" : "No rerolls left";
