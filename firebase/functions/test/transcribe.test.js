@@ -78,3 +78,12 @@ test("audio signature check", () => {
   assert.ok(looksLikeAudio(MP4));
   assert.ok(!looksLikeAudio(Buffer.from("PK\u0003\u0004 zip file here")));
 });
+
+test("public tries: no invite code works only when switched on (D56)", async () => {
+  const f = fakeAssembly();
+  const out = await transcribe(input(WEBM, { inviteCode: "" }), { ...deps(f), allowPublic: true });
+  assert.strictEqual(out.words[1].text, "um");
+  const f2 = fakeAssembly();
+  await assert.rejects(transcribe(input(WEBM, { inviteCode: "" }), deps(f2)), (e) => e.code === "permission-denied");
+  assert.strictEqual(f2.calls.length, 0);
+});

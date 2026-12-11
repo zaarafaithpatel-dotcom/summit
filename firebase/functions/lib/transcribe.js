@@ -35,8 +35,8 @@ async function transcribe(input, deps) {
   const data = input && typeof input === "object" ? input : {};
 
   // 1. Invite code (friends test). App Check has already run before this, so a script can't guess codes cheaply.
-  const invite = typeof data.inviteCode === "string" ? data.inviteCode : "";
-  if (invite.length > 200 || !sameText(invite, realInvite)) throw new HelperError("permission-denied", "That invite code doesn't match.");
+  //    With public tries switched on (D56), no code at all is allowed; a wrong code is still refused.
+  checkInvite(data.inviteCode, realInvite, Boolean(deps.allowPublic));
 
   // 2. Audio type, size and real file signature (the declared type alone can lie).
   const type = String(data.mimeType || "").split(";")[0].trim().toLowerCase();
@@ -98,6 +98,18 @@ async function transcribe(input, deps) {
   };
 }
 
+// Who is calling: "tester" (right invite code) or "public" (no code, only when public tries are on).
+// A wrong code is always refused, so a tester's typo shows up instead of silently using the public allowance.
+function checkInvite(rawInvite, realInvite, allowPublic) {
+  const invite = typeof rawInvite === "string" ? rawInvite.trim() : "";
+  if (invite.length === 0) {
+    if (allowPublic) return "public";
+    throw new HelperError("permission-denied", "An invite code is needed for now.");
+  }
+  if (invite.length > 200 || !sameText(invite, realInvite)) throw new HelperError("permission-denied", "That invite code doesn't match.");
+  return "tester";
+}
+
 // Checks the first bytes for a real audio container: WebM/Matroska, Ogg, MP4/M4A, WAV, MP3 or AAC.
 function looksLikeAudio(b) {
   if (b.length < 12) return false;
@@ -118,4 +130,4 @@ function sameText(a, b) {
   return crypto.timingSafeEqual(ha, hb) && String(a).length > 0;
 }
 
-module.exports = { transcribe, looksLikeAudio, sameText, HelperError, MAX_AUDIO_BYTES };
+module.exports = { transcribe, checkInvite, looksLikeAudio, sameText, HelperError, MAX_AUDIO_BYTES };
