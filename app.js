@@ -733,10 +733,101 @@
       audio.src = clip.url;
       audioWrap.append(label, audio);
     });
+
+    showTranscript(main);
+  }
+
+  // ---------- Transcript after a speech (P27, for the Dec 22 public tries, D42 and D56) ----------
+  // Sends the finished speech to the Firebase helper and shows the transcript plus code-counted numbers
+  // (ums, words a minute, long pauses; metrics.js, no AI). Stays hidden when the helper isn't connected
+  // (firebase-config.js has no App Check key yet), so the page works exactly as before.
+  // Any failure or a reached daily limit shows one kind line; the self-check, playback and climb keep working.
+  // The recording is sent only to be turned into text; the helper deletes it at AssemblyAI right after (B12).
+  const TRANSCRIPT_MIN_SECONDS = 15;
+  let transcriptRun = 0;
+
+  function transcriptHelper() {
+    const h = window.SummitTranscribe;
+    return h && h.ready ? h : null;
+  }
+
+  function resetTranscript() {
+    transcriptRun += 1;
+    $("review-transcript").hidden = true;
+    $("transcript-stats").hidden = true;
+    $("transcript-thin").hidden = true;
+    $("transcript-text").hidden = true;
+    $("transcript-left").hidden = true;
+    $("transcript-text").textContent = "";
+  }
+
+  async function showTranscript(clip) {
+    resetTranscript();
+    const helper = transcriptHelper();
+    if (!helper || !clip || !clip.blob || clip.seconds < TRANSCRIPT_MIN_SECONDS) return;
+    const run = transcriptRun;
+    const status = $("transcript-status");
+    $("review-transcript").hidden = false;
+    status.textContent = "Turning your speech into text. This usually takes 5 to 20 seconds.";
+    let data;
+    try {
+      data = await helper.send(clip.blob);
+    } catch (err) {
+      if (run !== transcriptRun) return;
+      status.textContent = ((err && err.message) || "The transcript didn't come through this time.") +
+        " Your practice still counts, and the self-check below works the same.";
+      return;
+    }
+    if (run !== transcriptRun) return; // the user already left this review
+    renderTranscript(data || {});
+  }
+
+  function renderTranscript(data) {
+    const words = Array.isArray(data.words) ? data.words : [];
+    const status = $("transcript-status");
+    if (!words.length || !window.SummitMetrics) {
+      status.textContent = "No words came through this time. Check that your microphone picked you up, then try again.";
+      return;
+    }
+    const m = window.SummitMetrics.analyze(words);
+    status.textContent = "Counted by code, not AI. Ums and uhs are highlighted; long pauses are marked.";
+    $("t-fillers").textContent = String(m.fillerCount);
+    $("t-wpm").textContent = String(m.wordsPerMinute);
+    $("t-pauses").textContent = String(m.longPauses.length);
+    $("transcript-stats").hidden = false;
+    $("transcript-thin").hidden = m.enoughToJudge;
+
+    // Text nodes only (never innerHTML), so speech text can't inject markup (D35).
+    const box = $("transcript-text");
+    box.textContent = "";
+    const pauseAfter = {};
+    m.longPauses.forEach((p) => { pauseAfter[p.afterIndex] = p.ms; });
+    words.forEach((w, i) => {
+      const span = document.createElement("span");
+      span.textContent = String(w.text || "");
+      if (window.SummitMetrics.isFiller(w.text)) span.className = "w-filler";
+      box.appendChild(span);
+      box.appendChild(document.createTextNode(" "));
+      if (pauseAfter[i]) {
+        const tag = document.createElement("span");
+        tag.className = "w-pause";
+        tag.textContent = "pause " + (pauseAfter[i] / 1000).toFixed(1) + "s";
+        box.appendChild(tag);
+        box.appendChild(document.createTextNode(" "));
+      }
+    });
+    box.hidden = false;
+
+    const left = $("transcript-left");
+    if (typeof data.publicLeft === "number") {
+      left.textContent = data.publicLeft === 1 ? "1 transcript left today." : data.publicLeft + " transcripts left today.";
+      left.hidden = false;
+    }
   }
 
   // After a speech, go back to the mountain you just climbed so you see your step land.
   $("again-btn").addEventListener("click", () => {
+    resetTranscript();
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
     state.clips = [];
     state.session += 1;

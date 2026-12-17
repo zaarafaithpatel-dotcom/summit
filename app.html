@@ -6,10 +6,10 @@
   <title>SUMMIT. | Impromptu speaking practice</title>
   <meta name="description" content="Practice impromptu speaking with random prompts, timed prep and recorded speeches.">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.gstatic.com; media-src 'self' blob:; connect-src 'self' https://us-central1-summit-app-c1417.cloudfunctions.net https://content-firebaseappcheck.googleapis.com https://www.google.com https://www.recaptcha.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-05a">
-  <link rel="stylesheet" href="styles.css?v=2026-12-06b">
+  <link rel="stylesheet" href="styles.css?v=2026-12-17a">
 </head>
 <body>
   <header class="site-header">
@@ -284,6 +284,19 @@
       <div id="review-audio" class="stack"></div>
       </div>
       <div class="review-col">
+      <!-- Transcript after a speech (P27). Stays hidden until the helper is connected (firebase-config.js). -->
+      <section id="review-transcript" class="transcript-block" hidden>
+        <h2>Your transcript</h2>
+        <p id="transcript-status" class="fine-print" role="status" aria-live="polite"></p>
+        <dl id="transcript-stats" class="stats" hidden>
+          <div><dt>Ums and uhs</dt><dd id="t-fillers"></dd></div>
+          <div><dt>Words a minute</dt><dd id="t-wpm"></dd></div>
+          <div><dt>Long pauses</dt><dd id="t-pauses"></dd></div>
+        </dl>
+        <p id="transcript-thin" class="fine-print" hidden>Short speeches are hard to judge fairly, so treat these numbers lightly.</p>
+        <p id="transcript-text" class="transcript-text" hidden></p>
+        <p id="transcript-left" class="fine-print" hidden></p>
+      </section>
       <h2 class="review-check-title">Quick self-check</h2>
       <p class="fine-print">AI feedback is coming later. For now, listen once and answer these honestly.</p>
       <ol class="checklist">
@@ -327,6 +340,9 @@
 
   <script src="prompts.js?v=2026-12-09a"></script>
   <script src="mountain.js?v=2026-12-05d"></script>
-  <script src="app.js?v=2026-12-09a"></script>
+  <script src="metrics.js?v=2026-12-17a"></script>
+  <script src="firebase-config.js?v=2026-12-17a"></script>
+  <script src="app.js?v=2026-12-17a"></script>
+  <script type="module" src="transcribe-firebase.js?v=2026-12-17a"></script>
 </body>
 </html>
