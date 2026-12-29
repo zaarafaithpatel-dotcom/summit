@@ -72,9 +72,9 @@
     return data;
   }
 
-  // LIVE shows the speech check to everyone, and the invite code still applies.
-  // When it is false, only app.html?speechcheck shows it.
-  const LIVE = true;
+  // Hidden from everyone until testing is done: only app.html?speechcheck shows it. The invite code still applies.
+  // To turn it on for all, set LIVE to true.
+  const LIVE = false;
   const testing = new URLSearchParams(window.location.search).has("speechcheck");
   window.SoundcheckFeedback = { ready: Boolean(HELPER_URL && TURNSTILE_SITE_KEY && (LIVE || testing)), transcribe };
 })();

@@ -324,12 +324,13 @@
       <section id="review-ai" class="ai-block" hidden>
         <h2>Get feedback</h2>
         <div id="ai-ask">
-          <p class="fine-print">If you tap the button, this recording goes to AssemblyAI to be turned into text. We delete it there right after, and we don't keep a copy. Don't share private details in a speech you send.</p>
+          <p class="fine-print">If you tap the button, this recording goes to a company called AssemblyAI to be turned into text. <strong>AssemblyAI may use your voice to train its AI.</strong> We delete it there right after, but that may not undo any training. We don't keep a copy. Don't share private details in a speech you send.</p>
           <label for="invite-code" class="field-label">Invite code</label>
           <input id="invite-code" type="text" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false">
-          <div id="age-16-row">
+          <div id="agree-row">
             <label class="check-row"><input id="age-16" type="checkbox" autocomplete="off"> <span>I'm 16 or older</span></label>
-            <p class="fine-print">The speech check is only for people 16 and up. If you're younger, you can still listen back and do the self-check below.</p>
+            <label class="check-row"><input id="agree-training" type="checkbox" autocomplete="off"> <span>I agree that AssemblyAI may train its AI on my voice. If I'm under 18, a parent said yes too.</span></label>
+            <p class="fine-print">If either one isn't true for you, skip this. You can still listen back and do the self-check below.</p>
           </div>
           <button id="ai-btn" class="btn" type="button">Check my speech</button>
           <div id="human-check"></div>

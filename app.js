@@ -22,7 +22,7 @@
   const ROLL_DURATION_MS = 2000;       // B8: 2 second roll
   const MIN_AGE = 13;                  // B1
   const AGE_KEY = "summit.ageCheck";
-  const AGE_16_KEY = "summit.age16";  // ticked "I'm 16 or older"; AssemblyAI doesn't allow younger
+  const AGREE_KEY = "summit.speechCheckAgree";  // 16 or older, and OK with AssemblyAI training on their voice
   const MIN_STEP_SECONDS = 15;        // a speech must last at least this long to count as a step
 
   // ---------- State ----------
@@ -835,8 +835,10 @@
       return;
     }
     aiClip = clip;
-    $("age-16-row").hidden = safeStorageGet(AGE_16_KEY) === "yes";
-    $("age-16").checked = $("age-16-row").hidden;
+    const agreed = safeStorageGet(AGREE_KEY) === "yes";
+    $("agree-row").hidden = agreed;
+    $("age-16").checked = agreed;
+    $("agree-training").checked = agreed;
     $("review-ai").hidden = false;
   }
 
@@ -847,7 +849,8 @@
     if (!helper || !aiClip) return;
     if (!invite) { status.textContent = "Enter your invite code first."; $("invite-code").focus(); return; }
     if (!$("age-16").checked) { status.textContent = "Tick the box to confirm you're 16 or older first."; $("age-16").focus(); return; }
-    safeStorageSet(AGE_16_KEY, "yes");
+    if (!$("agree-training").checked) { status.textContent = "Tick the second box to agree first, or skip the speech check."; $("agree-training").focus(); return; }
+    safeStorageSet(AGREE_KEY, "yes");
     const run = aiRun;
     $("ai-btn").disabled = true;
     status.textContent = "Turning your speech into text. This usually takes 5 to 20 seconds.";
