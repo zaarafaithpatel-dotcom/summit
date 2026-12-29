@@ -209,7 +209,7 @@
     const caption = document.createElement("p");
     caption.className = "mtn-caption";
     let text;
-    if (height >= PEAK) text = "You reached the peak of the Level " + level + " mountain!";
+    if (height >= PEAK) text = "You made it to the podium on Mountain " + level + "!";
     else if (height === 0) text = "Finish a speech to take your first step.";
     else {
       const toCamp = CAMP_EVERY - (height % CAMP_EVERY);
@@ -301,7 +301,7 @@
       btn.type = "button";
       btn.className = "path-node" + (done ? " is-done" : "") + (next ? " is-next" : "") + (camp ? " is-camp" : "") + (i === PEAK ? " is-peak" : "") + (done && i === height && options.landed ? " is-landed" : "");
       btn.innerHTML = done ? (camp ? ICONS.tent : ICONS.check) : next ? "<span>" + i + "</span>" : (i === PEAK ? ICONS.flag : camp ? ICONS.tent : ICONS.lock);
-      const name = i === PEAK ? "Summit" : camp ? "Base camp " + (i / CAMP_EVERY) : "Step " + i;
+      const name = i === PEAK ? "Podium" : camp ? "Base camp " + (i / CAMP_EVERY) : "Step " + i;
       btn.setAttribute("aria-label", name + (done ? ", finished" : next ? ", start your next speech" : ", locked"));
       if (next && typeof options.onStart === "function") btn.addEventListener("click", () => options.onStart(level));
       else btn.disabled = !next;

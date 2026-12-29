@@ -474,7 +474,7 @@
     const blob = await recording.stop();
     if (blob && blob.size > 0) {
       state.clips.push({
-        label: state.phase === "main" ? "Your speech" : "Follow-up answer",
+        label: state.phase === "main" ? "Your speech" : "Your answer",
         url: URL.createObjectURL(blob),
         blob,
         seconds
@@ -547,7 +547,7 @@
     state.phase = "followUp";
     const question = pickRandom(FOLLOW_UPS);
     showScreen("speak");
-    $("speak-label").textContent = "Follow-up question";
+    $("speak-label").textContent = "Audience question";
     $("speak-prompt").textContent = question;
     $("speak-notes").hidden = true;
     $("restart-btn").hidden = true;
@@ -567,7 +567,7 @@
       if (elapsed >= FOLLOW_UP_COUNTDOWN) {
         clearTimer();
         stopBtn.disabled = false;
-        $("speak-label").textContent = "Recording follow-up";
+        $("speak-label").textContent = "Recording your answer";
         recordPhase(FOLLOW_UP_MAX_SECONDS, []);
       }
     });
@@ -599,9 +599,9 @@
     $("check-speech").classList.toggle("is-done", speechDone);
     $("check-drill").classList.toggle("is-done", drillDone);
     $("path-goal-note").textContent = speechDone && drillDone
-      ? "Today's lesson is done. Extra speeches still climb."
+      ? "Today's soundcheck is done. Extra speeches still move you up."
       : speechDone
-        ? "Speech done. Finish today's lesson with the 30-second drill."
+        ? "Speech done. Finish today's soundcheck with the 30-second drill."
         : "One 60 to 90 second speech keeps your streak going, then a 30-second drill.";
     // After the speech, the drill becomes the main button.
     $("path-drill-btn").classList.toggle("btn-primary", speechDone && !drillDone);
@@ -621,7 +621,7 @@
     state.landed = false;
   }
 
-  const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, notes visible, then a follow-up question.", 3: "No prep, a 5 second countdown." };
+  const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, notes visible, then an audience question.", 3: "No prep, a 5 second countdown." };
 
   document.querySelectorAll(".mountain-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -641,8 +641,8 @@
     }
     const result = window.SoundcheckMountain.recordSpeech(state.level);
     state.landed = result.after > result.before;
-    if (result.peakAlready) note.textContent = "You're already at the peak. Keep practicing to stay sharp.";
-    else if (result.reachedPeak) note.textContent = "You reached the peak!";
+    if (result.peakAlready) note.textContent = "You're already at the podium. Keep practicing to stay sharp.";
+    else if (result.reachedPeak) note.textContent = "You made it to the podium!";
     else if (result.reachedCamp) note.textContent = "Base camp reached! You can't slip below here.";
     else if (result.weatherBefore !== "clear") note.textContent = "Welcome back! The weather cleared and you climbed a step.";
     else note.textContent = "One step higher.";
@@ -815,7 +815,7 @@
   function runDrill() {
     showScreen("drill-speak");
     $("drill-speak-prompt").textContent = drillPrompt;
-    $("drill-speak-label").textContent = "Get ready";
+    $("drill-speak-label").textContent = "Mic check";
     const countdownEl = $("drill-countdown");
     const timerEl = $("drill-timer");
     const bar = $("drill-bar");

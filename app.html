@@ -8,8 +8,8 @@
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-28a">
-  <link rel="stylesheet" href="styles.css?v=2026-12-28a">
+  <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-28b">
+  <link rel="stylesheet" href="styles.css?v=2026-12-28b">
 </head>
 <body>
   <header class="site-header">
@@ -66,9 +66,9 @@
         <div class="widget widget-wide goal-card">
           <div class="widget-head">
             <span class="widget-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></span>
-            <div class="widget-body"><p class="widget-value widget-value-sm">Today's lesson</p><p class="widget-label" id="path-today">Not yet</p></div>
+            <div class="widget-body"><p class="widget-value widget-value-sm">Today's soundcheck</p><p class="widget-label" id="path-today">Not yet</p></div>
           </div>
-          <ul class="lesson-checks" aria-label="Today's lesson">
+          <ul class="lesson-checks" aria-label="Today's soundcheck">
             <li id="check-speech"><span class="check-box" aria-hidden="true"></span>Speech</li>
             <li id="check-drill"><span class="check-box" aria-hidden="true"></span>Cut the ums drill</li>
           </ul>
@@ -105,7 +105,7 @@
 
     <!-- Practice tab: pick any level and category -->
     <section id="screen-practice" class="screen" hidden>
-      <h1>Free practice</h1>
+      <h1>Open mic</h1>
       <p class="lead">Pick any level and category. Each finished speech also climbs that level's mountain.</p>
 
       <fieldset class="choice-group">
@@ -116,7 +116,7 @@
         </label>
         <label class="choice">
           <input type="radio" name="level" value="2">
-          <span><strong>Level 2</strong><small>30s prep, notes stay visible, plus a follow-up question</small></span>
+          <span><strong>Level 2</strong><small>30s prep, notes stay visible, plus an audience question</small></span>
         </label>
         <label class="choice">
           <input type="radio" name="level" value="3">
@@ -153,7 +153,7 @@
     </section>
 
     <section id="screen-drill-speak" class="screen" hidden>
-      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="drill-speak-label">Get ready</span></p>
+      <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> <span id="drill-speak-label">Mic check</span></p>
       <p id="drill-speak-prompt" class="prompt-text small"></p>
       <div id="drill-countdown" class="countdown" aria-live="assertive"></div>
       <div id="drill-timer" class="timer" hidden>0:30</div>
@@ -189,7 +189,7 @@
     <!-- Lesson complete: shown once both parts of today's lesson (speech + drill) are done -->
     <section id="screen-lesson-done" class="screen" hidden>
       <div class="done-hero">
-        <h1 id="done-title" class="done-title">Lesson complete</h1>
+        <h1 id="done-title" class="done-title">Soundcheck complete</h1>
         <p id="done-sub" class="lead">Speech and drill done. That's a full day of practice.</p>
       </div>
       <div class="done-tiles">
@@ -271,7 +271,7 @@
     <section id="screen-review" class="screen" hidden>
       <div class="review-grid">
       <div class="review-col">
-      <h1>Nice work</h1>
+      <h1>Take a bow</h1>
       <p id="review-climb" class="climb-note" role="status" aria-live="polite"></p>
       <p id="review-prompt" class="prompt-text small"></p>
       <dl class="stats">
@@ -304,7 +304,7 @@
   <!-- Quit confirmation (in-page, since the browser's confirm() can't be styled or trusted on every device) -->
   <div id="quit-confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="quit-title" hidden>
     <div class="confirm-card">
-      <h2 id="quit-title">Quit this speech?</h2>
+      <h2 id="quit-title">Leave the stage?</h2>
       <p>It won't count as a step, and the recording is deleted.</p>
       <div class="row">
         <button id="confirm-quit-btn" class="btn btn-text btn-danger" type="button">Quit and delete</button>
@@ -325,8 +325,8 @@
     </div>
   </div>
 
-  <script src="prompts.js?v=2026-12-28a"></script>
-  <script src="mountain.js?v=2026-12-28a"></script>
-  <script src="app.js?v=2026-12-28a"></script>
+  <script src="prompts.js?v=2026-12-28b"></script>
+  <script src="mountain.js?v=2026-12-28b"></script>
+  <script src="app.js?v=2026-12-28b"></script>
 </body>
 </html>
