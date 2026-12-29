@@ -664,7 +664,6 @@ a.logo:hover { opacity: .8; }
 .ai-block { margin-bottom: 1.5rem; }
 .ai-block .btn { margin-top: .75rem; }
 .ai-block h3 { margin: 1.25rem 0 .35rem; }
-.ai-quote { font-style: italic; color: var(--muted); }
 .transcript-text { line-height: 1.9; max-width: 65ch; }
 .w-filler { background: #f6dcc4; color: #7a3d12; border-radius: 4px; padding: 1px 3px; font-weight: 700; }
 .w-pause { display: inline-block; background: var(--accent-soft); color: var(--muted); border-radius: 4px; padding: 0 5px; font-size: 0.8rem; margin: 0 2px; }

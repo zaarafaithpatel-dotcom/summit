@@ -1,89 +1,76 @@
-// Connects the app's review screen to the Firebase helper: transcribe() turns a recording into words,
-// feedback() turns those words into a lesson. Only called after the person taps "Get AI feedback".
+// Connects the review screen to the Cloudflare helper (worker/), which turns a recording into words
+// through AssemblyAI. Only called after the person taps "Check my speech".
 //
-// Security (D35): App Check proves the call comes from our website, and every call asks for a fresh
-// single-use token because the helper uses replay protection. Firebase only loads once
-// firebase-config.js has an App Check site key.
+// Both settings are public by design. The AssemblyAI key, the invite code and the Turnstile secret
+// live only in Cloudflare. While either setting is empty, nothing is sent and the review screen
+// hides the whole section.
+(function () {
+  "use strict";
+  const HELPER_URL = "";         // e.g. https://soundcheck-helper.NAME.workers.dev
+  const TURNSTILE_SITE_KEY = ""; // Cloudflare > Turnstile > Soundcheck helper > site key
 
-const FIREBASE_VERSION = "12.0.0";
-const CDN = "https://www.gstatic.com/firebasejs/" + FIREBASE_VERSION + "/";
+  const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  const HUMAN_CHECK_MS = 120000;
+  let loading = null;
 
-const settings = window.SOUNDCHECK_FIREBASE || {};
-const ready = Boolean(settings.config && settings.config.projectId && settings.config.apiKey && settings.appCheckSiteKey);
-
-let callTranscribe = null;
-let callFeedback = null;
-let loadError = null;
-
-async function connect() {
-  const [{ initializeApp }, { initializeAppCheck, ReCaptchaEnterpriseProvider }, { getFunctions, httpsCallable }] = await Promise.all([
-    import(CDN + "firebase-app.js"),
-    import(CDN + "firebase-app-check.js"),
-    import(CDN + "firebase-functions.js"),
-  ]);
-  const app = initializeApp(settings.config);
-  // Auto-refresh stays off: every call below fetches its own single-use token anyway, and background
-  // refreshes (about twice an hour per open page) would spend reCAPTCHA assessments for nothing.
-  initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(settings.appCheckSiteKey),
-    isTokenAutoRefreshEnabled: false,
-  });
-  const functions = getFunctions(app, settings.functionsRegion || "us-central1");
-  callTranscribe = httpsCallable(functions, "transcribe", { limitedUseAppCheckTokens: true, timeout: 130000 });
-  callFeedback = httpsCallable(functions, "feedback", { limitedUseAppCheckTokens: true, timeout: 70000 });
-}
-
-const connecting = ready ? connect().catch(function (err) { loadError = err; }) : Promise.resolve();
-
-// Reads the recording as base64 (the helper's callable takes JSON, not raw bytes).
-function toBase64(blob) {
-  return new Promise(function (resolve, reject) {
-    const reader = new FileReader();
-    reader.onload = function () {
-      const s = String(reader.result || "");
-      resolve(s.slice(s.indexOf(",") + 1));
-    };
-    reader.onerror = function () { reject(new Error("The recording couldn't be read.")); };
-    reader.readAsDataURL(blob);
-  });
-}
-
-// Plain-language messages for the helper's error codes. Never shows raw server details.
-const MESSAGES = {
-  "functions/permission-denied": "That invite code doesn't match.",
-  "functions/resource-exhausted": null, // the helper's limit messages are already kind and specific (P25)
-  "functions/invalid-argument": null, // the helper's own message is already plain language
-  "functions/failed-precondition": "The helper isn't fully set up yet.",
-  "functions/unauthenticated": "The website check (App Check) didn't pass. Reload the page and try again.",
-  "functions/deadline-exceeded": "That took too long. Please try again.",
-  "functions/unavailable": "Feedback is taking a break. Try again in a few minutes.",
-};
-
-// getCall is a function because the callables only exist once Firebase has loaded.
-async function run(getCall, payload) {
-  if (!ready) throw new Error("This page isn't connected yet.");
-  await connecting;
-  if (loadError || !getCall()) throw new Error("Couldn't load the feedback helper. Check your connection and reload.");
-  try {
-    const result = await getCall()(payload);
-    return result.data || {};
-  } catch (err) {
-    const code = err && err.code;
-    const known = Object.prototype.hasOwnProperty.call(MESSAGES, code) ? MESSAGES[code] : undefined;
-    if (known) throw new Error(known);
-    if (known === null && err.message) throw new Error(err.message);
-    throw new Error("Something went wrong on our side. Please try again in a minute.");
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (!loading) {
+      loading = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = SCRIPT;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => { loading = null; s.remove(); reject(new Error("The human check couldn't load. Check your connection and try again.")); };
+        document.head.appendChild(s);
+      });
+    }
+    return loading;
   }
-}
 
-async function transcribe(blob, inviteCode) {
-  const audioBase64 = await toBase64(blob);
-  return run(() => callTranscribe, { audioBase64, mimeType: blob.type || "audio/webm", inviteCode });
-}
+  // Each token works once, so every try gets a fresh widget. It stays invisible unless a tap is needed.
+  async function humanCheck(box) {
+    await loadTurnstile();
+    const holder = document.createElement("div");
+    box.appendChild(holder);
+    let id = null;
+    let timer = null;
+    try {
+      return await new Promise((resolve, reject) => {
+        const fail = () => reject(new Error("The human check didn't pass. Please try again."));
+        timer = setTimeout(fail, HUMAN_CHECK_MS);
+        id = window.turnstile.render(holder, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: "transcribe", // the helper only accepts tokens for this action
+          appearance: "interaction-only",
+          callback: resolve,
+          "error-callback": fail,
+          "expired-callback": fail,
+        });
+      });
+    } finally {
+      clearTimeout(timer);
+      if (id) window.turnstile.remove(id);
+      holder.remove();
+    }
+  }
 
-function feedback(details, inviteCode) {
-  return run(() => callFeedback, { ...details, inviteCode });
-}
+  async function transcribe(blob, inviteCode, box) {
+    const token = await humanCheck(box);
+    let res;
+    try {
+      res = await fetch(HELPER_URL + "/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": blob.type || "audio/webm", "X-Invite-Code": encodeURIComponent(inviteCode), "X-Turnstile-Token": token },
+        body: blob,
+      });
+    } catch (e) {
+      throw new Error("Couldn't reach the helper. Check your connection and try again.");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong on our side. Please try again in a minute.");
+    return data;
+  }
 
-window.SoundcheckFeedback = { ready, transcribe, feedback };
-window.dispatchEvent(new Event("soundcheck-feedback-ready"));
+  window.SoundcheckFeedback = { ready: Boolean(HELPER_URL && TURNSTILE_SITE_KEY), transcribe };
+})();

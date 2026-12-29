@@ -793,14 +793,13 @@
     offerAi(main);
   }
 
-  // ---------- AI feedback after a Soundcheck or an Open Mic ----------
-  // Nothing leaves the device until the person taps "Get AI feedback" (feedback-client.js sends it).
-  // The section stays hidden until firebase-config.js is filled in, so the page works as before.
+  // ---------- Transcript and counts after a Soundcheck or an Open Mic ----------
+  // Nothing leaves the device until the person taps "Check my speech" (feedback-client.js sends it).
+  // The section stays hidden until feedback-client.js has its two settings, so the page works as before.
   // Any failure shows one plain line; the self-check, playback and streak keep working.
   const AI_MIN_SECONDS = 15;
   let aiRun = 0;       // goes up when the review changes, so a late answer is never shown on another speech
   let aiClip = null;
-  let aiContext = null;
 
   function aiHelper() {
     const h = window.SoundcheckFeedback;
@@ -809,11 +808,10 @@
 
   function showAiNotes() {
     if (!aiHelper()) return;
-    document.querySelectorAll(".upload-note").forEach((n) => { n.textContent = "Nothing is uploaded unless you ask for AI feedback afterward."; });
+    document.querySelectorAll(".upload-note").forEach((n) => { n.textContent = "Nothing is uploaded unless you ask for a speech check afterward."; });
     $("self-check-intro").textContent = "Listen once and answer these honestly.";
   }
   showAiNotes();
-  window.addEventListener("soundcheck-feedback-ready", showAiNotes);
 
   function resetAi() {
     aiRun += 1;
@@ -822,8 +820,6 @@
     $("ai-ask").hidden = false;
     $("ai-btn").disabled = false;
     $("ai-status").textContent = "";
-    $("ai-lesson").hidden = true;
-    $("ai-lesson").textContent = "";
     $("ai-transcript").hidden = true;
     $("transcript-text").textContent = "";
   }
@@ -834,12 +830,10 @@
     if (clip.seconds < AI_MIN_SECONDS) {
       $("review-ai").hidden = false;
       $("ai-ask").hidden = true;
-      $("ai-status").textContent = "Speak for at least " + AI_MIN_SECONDS + " seconds to get AI feedback.";
+      $("ai-status").textContent = "Speak for at least " + AI_MIN_SECONDS + " seconds to get a speech check.";
       return;
     }
     aiClip = clip;
-    // An Open Mic has only the person's own title, not a prompt to answer.
-    aiContext = { kind: state.openMic ? "open-mic" : "speech", prompt: state.openMic ? "" : state.prompt.text };
     $("review-ai").hidden = false;
   }
 
@@ -850,12 +844,11 @@
     if (!helper || !aiClip) return;
     if (!invite) { status.textContent = "Enter your invite code first."; $("invite-code").focus(); return; }
     const run = aiRun;
-    const context = aiContext;
     $("ai-btn").disabled = true;
     status.textContent = "Turning your speech into text. This usually takes 5 to 20 seconds.";
     let data;
     try {
-      data = await helper.transcribe(aiClip.blob, invite);
+      data = await helper.transcribe(aiClip.blob, invite, $("human-check"));
     } catch (err) {
       if (run !== aiRun) return;
       status.textContent = (err && err.message) || "That didn't come through. Try again.";
@@ -871,46 +864,15 @@
     $("ai-ask").hidden = true;
     const m = window.SoundcheckMetrics.analyze(words);
     renderTranscript(words, m);
-    status.textContent = "Writing your feedback.";
-    try {
-      const out = await helper.feedback({
-        transcript: String(data.text || ""),
-        prompt: context.prompt,
-        kind: context.kind,
-        metrics: { fillerCount: m.fillerCount, wordsPerMinute: m.wordsPerMinute, longPauses: m.longPauses.length, durationSeconds: m.speakingSeconds },
-      }, invite);
-      if (run !== aiRun) return;
-      if (!out || !out.lesson) { status.textContent = "That speech was too short for feedback. Your transcript is below."; return; }
-      renderLesson(out.lesson);
-      status.textContent = "Written by AI, so check it against your own ear.";
-    } catch (err) {
-      if (run !== aiRun) return;
-      status.textContent = (err && err.message) || "Feedback didn't come through. Your transcript is below.";
-    }
+    status.textContent = "Counted by code, not AI. Ums and uhs are highlighted, and long pauses are marked.";
   });
 
-  // Text only (never innerHTML), so words from a speech or the AI can't inject markup (D35).
+  // Text only (never innerHTML), so words from a speech can't inject markup (D35).
   function addText(parent, tag, text, className) {
     const el = document.createElement(tag);
     el.textContent = text;
     if (className) el.className = className;
     parent.appendChild(el);
-  }
-
-  function renderLesson(lesson) {
-    const box = $("ai-lesson");
-    box.textContent = "";
-    const part = (title, item) => {
-      addText(box, "h3", title);
-      if (item.quote) addText(box, "p", "\u201c" + item.quote + "\u201d", "ai-quote");
-      addText(box, "p", item.point);
-      if (item.try) addText(box, "p", "Try this: " + item.try);
-    };
-    part("What worked", lesson.strength);
-    lesson.fixes.forEach((fix, i) => part("Fix " + (i + 1), fix));
-    addText(box, "h3", "Your drill: " + lesson.drill.name);
-    addText(box, "p", lesson.drill.steps);
-    box.hidden = false;
   }
 
   function renderTranscript(words, m) {

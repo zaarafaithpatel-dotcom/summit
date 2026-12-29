@@ -1,7 +1,7 @@
 # Used only if we deploy with Wrangler from Terminal (needs Wrangler 4.36.0+).
 # The dashboard setup in README.md does not need this file.
-name = "summit-helper"
-main = "summit-helper.js"
+name = "soundcheck-helper"
+main = "soundcheck-helper.js"
 compatibility_date = "2026-11-01"
 
 [vars]
