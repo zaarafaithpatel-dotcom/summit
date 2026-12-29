@@ -6,8 +6,8 @@
 // hides the whole section.
 (function () {
   "use strict";
-  const HELPER_URL = "";         // e.g. https://soundcheck-helper.NAME.workers.dev
-  const TURNSTILE_SITE_KEY = ""; // Cloudflare > Turnstile > Soundcheck helper > site key
+  const HELPER_URL = "https://soundcheck-helper.zaarafaithpatel.workers.dev";
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAHGw9vddbrzhpkq4"; // Cloudflare > Turnstile > Soundcheck helper > site key
 
   const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   const HUMAN_CHECK_MS = 120000;
