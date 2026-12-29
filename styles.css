@@ -1,29 +1,22 @@
-/* Soundcheck styles: calm, friendly, green palette, light and dark follow the device (B13) */
+/* Soundcheck styles: calm, friendly, dark curtain red and light red (Dec 28). Errors, warnings and the recording dot are orange so they never read as the brand red */
 
 :root {
-  --bg: #f6faf7;
+  --bg: #fff8f6;
   --surface: #ffffff;
-  --text: #17261d;
-  --muted: #5b6e62;
-  --border: #d5e3d9;
-  --accent: #1f7a4a;
-  --accent-hover: #186239;
-  --accent-deep: #145a35;
-  --locked: #c9d6cd;
-  --accent-soft: #e3f2e8;
+  --text: #2a0f12;
+  --muted: #73494b;
+  --border: #f0cfca;
+  --accent: #7d1722;
+  --accent-hover: #94202d;
+  --accent-deep: #560d16;
+  --locked: #ecd0cc;
+  --accent-soft: #fbe0dd;
   --on-accent: #ffffff;
   --warn: #9a5b00;
-  --track-amber: #c98a00;
-  --track-red: #c0362c;
-  --sky: #e6f3ec;
-  --sky-snow: #e9eef2;
-  --sky-storm: #c9d1d6;
-  --rock: #a9cfb7;
-  --rock-far: #d4e7da;
-  --camp: #c98a00;
-  --snowcap: #ffffff;
-  --rain: #5c6b73;
-  --danger: #b42318;
+  --track-amber: #d98a00;
+  --alert: #e8590c;
+  --room: #d98a00;
+  --danger: #b54708;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.05);
 }
@@ -234,7 +227,7 @@ textarea { resize: vertical; }
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: var(--danger);
+  background: var(--alert);
   vertical-align: middle;
   animation: pulse 1.2s ease-in-out infinite;
 }
@@ -263,7 +256,7 @@ audio { width: 100%; }
   border-radius: 10px;
   padding: 0.75rem 0.9rem;
 }
-.notice.error { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+.notice.error { background: #fff3dc; border: 1px solid var(--danger); color: var(--danger); }
 
 .visually-hidden {
   position: absolute;
@@ -273,35 +266,19 @@ audio { width: 100%; }
   white-space: nowrap;
 }
 
-/* Mountain progress (B19 to B23, D18). Drawn by mountain.js. */
-.mountain-card { margin: 1rem 0; }
-.mtn-scene { position: relative; overflow: hidden; border-radius: 12px; background: var(--sky); transition: background 0.8s ease; }
-.mtn-scene.is-snow { background: var(--sky-snow); }
-.mtn-scene.is-storm { background: var(--sky-storm); }
-.mtn-scene svg { display: block; width: 100%; height: auto; }
-.mtn-far { fill: var(--rock-far); }
-.mtn-ghost { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 6; opacity: 0.55; }
-.mtn-fill { fill: var(--rock); }
-.mtn-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
-.mtn-pt { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
-.mtn-tent { fill: var(--camp); opacity: 0.35; }
-.mtn-camp.is-reached .mtn-tent { opacity: 1; }
-.mtn-snowcap { fill: var(--snowcap); stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
-.mtn-camp.is-reached .mtn-snowcap { opacity: 1; }
-.mtn-marker-pole { stroke: var(--text); stroke-width: 2.5; }
-.mtn-marker-flag { fill: var(--track-red); stroke: var(--text); stroke-width: 1.5; }
-.mtn-marker-base { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.mtn-weather { position: absolute; z-index: 2; top: 8px; left: 8px; font-size: 0.75rem; font-weight: 700; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; }
-.mtn-flake, .mtn-drop { position: absolute; top: -12px; pointer-events: none; animation: mtn-fall linear infinite; }
-.mtn-flake { width: 5px; height: 5px; border-radius: 50%; background: var(--snowcap); opacity: 0.9; }
-.mtn-drop { width: 2px; height: 14px; background: var(--rain); opacity: 0.7; }
-@keyframes mtn-fall { to { transform: translate(-20px, 340px); } }
-.mtn-caption { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; }
-.mtn-streak { margin: 0.2rem 0 0; font-weight: 700; color: var(--accent); font-size: 0.9rem; }
+/* Tour progress (B19 to B23, D18). Drawn by tour.js. */
+.tour-card { margin: 1rem 0; }
+.tour-scene { position: relative; overflow: hidden; border-radius: 12px; background: var(--accent-soft); }
+/* Missed days turn the lights down. The steps sit above the shade. */
+.tour-scene::after { content: ""; position: absolute; inset: 0; background: #33070d; opacity: 0; transition: opacity 0.8s ease; pointer-events: none; }
+.tour-scene.is-dim::after { opacity: 0.35; }
+.tour-scene.is-dark::after { opacity: 0.62; }
+.tour-scene .path-steps { z-index: 1; }
+.tour-lights { position: absolute; z-index: 2; top: 8px; left: 8px; font-size: 0.75rem; font-weight: 700; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; }
+.tour-caption { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .climb-note { font-weight: 700; color: var(--accent); min-height: 1.5em; margin: 0 0 0.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mtn-flake, .mtn-drop { display: none; }
   .track-fill { transition: none; }
   .track-timer.pop { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -347,30 +324,24 @@ body[data-mode="lesson"] .site-header { display: none; }
 .goal-card .eyebrow { margin-bottom: 0.25rem; color: var(--accent); }
 .goal-note { margin: 0; }
 .goal-card .btn-large { margin-top: 0.9rem; }
-.mountain-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.mountain-chip { font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.8rem; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; min-height: 40px; }
-.mountain-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.tour-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.tour-chip { font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.4rem 0.8rem; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; min-height: 40px; }
+.tour-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
 .path-wrap { margin: 0.5rem 0 0.75rem; }
-.path-far { fill: var(--rock-far); }
-.path-rock { fill: var(--rock); }
-.path-snow { fill: var(--snowcap); }
-.path-trail { fill: none; stroke: var(--surface); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 16; opacity: 0.9; }
 .path-steps { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .path-node { width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; font: inherit; font-weight: 800; font-size: 1rem;
   background: var(--locked); color: var(--muted); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12); cursor: default; }
 .path-node.is-done { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 var(--accent-deep); }
 .path-node.is-next { width: 64px; height: 64px; background: var(--surface); color: var(--accent); border: 4px solid var(--accent); box-shadow: 0 4px 0 var(--accent-deep); cursor: pointer; animation: path-bob 1.6s ease-in-out infinite; }
-.path-node.is-camp { border-radius: 16px; width: 62px; height: 62px; }
-.path-node.is-camp.is-done { background: var(--camp); color: #3a2800; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); }
+.path-node.is-room { border-radius: 16px; width: 62px; height: 62px; }
+.path-node.is-room.is-done { background: var(--room); color: #3a2800; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); }
 .path-node.is-peak { width: 68px; height: 68px; border-radius: 18px; }
 .path-node.is-landed { animation: path-land 0.7s cubic-bezier(.34, 1.56, .64, 1); }
-.path-camp-label { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--surface); border: 1px solid var(--border);
+.path-room-label { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; padding: 2px 8px; font-size: 0.78rem; font-weight: 700; }
 @keyframes path-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes path-land { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
-.path-stage .mtn-flake, .path-stage .mtn-drop { animation-name: path-fall; }
-@keyframes path-fall { to { transform: translate(-30px, 420px); } }
 
 /* ---------- Responsive layout: phone, tablet and desktop ---------- */
 /* Phones (up to 700px): one column, bottom tab bar (rules above).
@@ -467,7 +438,7 @@ body[data-mode="lesson"] .site-header { display: none; }
   .done-hero.is-celebrating .done-title { animation: none; }
 }
 
-/* ---------- Path v2 (Dec 5): side widgets + chunky mountain climbed left to right ---------- */
+/* ---------- Path v2 (Dec 5): side widgets + the tour, walked left to right ---------- */
 .path-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .path-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-content: start; }
 .widget { background: var(--surface); border: 2px solid var(--border); border-bottom-width: 4px; border-radius: 12px; padding: 0.8rem; display: flex; gap: 0.7rem; align-items: center; min-width: 0; }
@@ -483,12 +454,12 @@ body[data-mode="lesson"] .site-header { display: none; }
 .meter { height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; margin-top: 0.45rem; }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 0.5s ease; }
 .goal-card .lesson-checks { margin-top: 0.7rem; }
-.mountain-card { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 1rem; min-width: 0; }
-.mountain-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-.mountain-head h1 { margin: 0; }
-.mountain-head .mountain-chips { margin: 0; }
-.mountain-card .lead { margin: 0.35rem 0 0.5rem; }
-.mountain-chip { min-width: 44px; }
+.tour-card { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 1rem; min-width: 0; }
+.tour-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.tour-head h1 { margin: 0; }
+.tour-head .tour-chips { margin: 0; }
+.tour-card .lead { margin: 0.35rem 0 0.5rem; }
+.tour-chip { min-width: 44px; }
 .path-wrap { margin: 0.5rem 0 0.5rem; }
 .path-frame { position: relative; }
 .path-scroller { overflow-x: auto; overflow-y: hidden; border-radius: 12px; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
@@ -500,8 +471,9 @@ body[data-mode="lesson"] .site-header { display: none; }
 .path-node { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14); }
 .path-node.is-done { box-shadow: 0 5px 0 var(--accent-deep); }
 .path-node.is-next { box-shadow: 0 5px 0 var(--accent-deep); }
-.path-camp-label { left: 50%; top: calc(100% + 8px); transform: translateX(-50%); }
-.path-frame .mtn-weather { z-index: 3; }
+.path-room-label { left: 50%; top: calc(100% + 8px); transform: translateX(-50%); }
+.path-frame .tour-lights { z-index: 3; }
+.path-node.is-done { border: 3px solid var(--on-accent); }
 @media (prefers-reduced-motion: reduce) { .path-scroller { scroll-behavior: auto; } }
 @media (min-width: 701px) {
   .path-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -511,7 +483,7 @@ body[data-mode="lesson"] .site-header { display: none; }
   .path-side { grid-template-columns: minmax(0, 1fr); position: sticky; top: 1.5rem; }
   .path-side .widget-wide { grid-column: auto; }
 }
-/* Path v2 sits on the page itself: the widgets and mountain are the cards, so the screen drops its own card. */
+/* Path v2 sits on the page itself: the widgets and the tour are the cards, so the screen drops its own card. */
 #screen-path { background: transparent; border: 0; box-shadow: none; padding: 0; }
 @media (max-width: 420px) {
   .widget { padding: 0.65rem; gap: 0.55rem; }
@@ -522,25 +494,22 @@ body[data-mode="lesson"] .site-header { display: none; }
 
 /* =====================================================================
    Design v2 (Dec 5): the whole app matches the homepage.
-   Pastel green + forest green, Inter Tight headlines with tight tracking,
+   Light red + dark curtain red, Inter Tight headlines with tight tracking,
    Instrument Serif italic for key words, softer 20-24px cards, squared
    buttons with a pressable bottom edge, sentence-case labels.
    ===================================================================== */
 :root {
-  --bg: #f5faf6;
+  --bg: #fff8f6;
   --surface: #ffffff;
-  --text: #13261b;
-  --muted: #4c6455;
-  --border: #cfe3d5;
-  --accent: #1f4d34;
-  --accent-hover: #285f41;
-  --accent-deep: #163a27;
-  --accent-soft: #dcefe1;
-  --on-accent: #f2f9f4;
-  --locked: #d3e2d8;
-  --sky: #dcefe1;
-  --rock: #a9d1b5;
-  --rock-far: #c9e3d1;
+  --text: #2a0f12;
+  --muted: #73494b;
+  --border: #f0cfca;
+  --accent: #7d1722;
+  --accent-hover: #94202d;
+  --accent-deep: #560d16;
+  --accent-soft: #fbe0dd;
+  --on-accent: #fff5f3;
+  --locked: #ecd0cc;
   --radius: 24px;
   --shadow: none;
   --sans: "Soundcheck Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -564,13 +533,13 @@ h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; 
 
 /* Cards */
 .screen { border-radius: var(--radius); border: 1px solid var(--border); box-shadow: none; }
-.widget, .mountain-card, .done-tile { border-radius: 20px; }
+.widget, .tour-card, .done-tile { border-radius: 20px; }
 .confirm-card { border-radius: var(--radius); }
 .prompt-card { background: var(--accent-soft); border: 0; border-radius: 20px; }
 .prompt-text { font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-size: clamp(1.45rem, 4.6vw, 1.9rem); }
 .prompt-text.small { font-size: 1.1rem; letter-spacing: -0.02em; line-height: 1.3; }
 
-/* Buttons: forest green, squared, pressable bottom edge (same as the homepage) */
+/* Buttons: dark curtain red, squared, pressable bottom edge (same as the homepage) */
 .btn { border-radius: 12px; font-weight: 650; letter-spacing: -0.01em; transition: transform .15s cubic-bezier(.2,.7,.2,1), box-shadow .15s cubic-bezier(.2,.7,.2,1), background .2s; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 var(--accent-deep); }
 .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
@@ -594,8 +563,6 @@ h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; 
 @media (prefers-reduced-motion: reduce) {
   .screen:not([hidden]), #screen-path:not([hidden]) > * { animation: none; }
 }
-.path-cloud ellipse { fill: #ffffff; opacity: .8; }
-.path-pines path { fill: var(--accent-deep); opacity: .85; }
 
 #path-title em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 
@@ -603,7 +570,7 @@ h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; 
    Flow layout (Dec 5, founder: "it should all flow freely").
    Content sits on the page like the homepage: no boxed screens or cards.
    Boxes stay only where they mean something: buttons, inputs, the timer,
-   the mountain scene and pop-up checks.
+   the tour and pop-up checks.
    ===================================================================== */
 body { background: var(--bg); }
 main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
@@ -616,14 +583,14 @@ main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
 #drill-prompt.prompt-text, .prompt-text.small { font-size: clamp(1.15rem, 3.6vw, 1.45rem); }
 #screen-drill-intro .prompt-card { padding: 0.25rem 0 0.5rem; }
 
-/* Path: widgets become open stats; the mountain stands on its own */
-.widget, .widget.goal-card, .mountain-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+/* Path: widgets become open stats; the tour stands on its own */
+.widget, .widget.goal-card, .tour-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
 .path-side { gap: 1.6rem 1.25rem; }
 .widget-icon { background: var(--accent-soft); }
 .widget-value { font-size: clamp(1.6rem, 5vw, 2rem); letter-spacing: -0.045em; }
 .widget.goal-card { padding-top: 0.25rem; }
-.mountain-card .path-wrap { margin-top: 0.75rem; }
-.mountain-head h1 { font-size: clamp(2.2rem, 7vw, 3rem); }
+.tour-card .path-wrap { margin-top: 0.75rem; }
+.tour-head h1 { font-size: clamp(2.2rem, 7vw, 3rem); }
 .path-scroller { border-radius: 24px; }
 
 /* Review and lesson complete: numbers in the open */
@@ -633,12 +600,12 @@ main { padding-left: max(5vw, 18px); padding-right: max(5vw, 18px); }
 .done-tile { background: transparent; border: 0; border-radius: 0; padding: 0.25rem; }
 .done-value { font-size: clamp(2rem, 7vw, 2.6rem); letter-spacing: -0.05em; color: var(--accent); }
 
-/* Choices: open rows that turn mint when picked */
+/* Choices: open rows that turn light red when picked */
 .choice { border: 0; border-radius: 14px; background: transparent; padding: 0.85rem 0.75rem; }
 .choice:hover { background: var(--accent-soft); }
 .choice:has(input:checked) { background: var(--accent-soft); }
 
-/* Notes while speaking and notices: a forest line instead of a box */
+/* Notes while speaking and notices: a dark red line instead of a box */
 .notes-view { background: transparent; border: 0; border-radius: 0; padding: 0.25rem 0; }
 .notice:not(.error) { background: transparent; border: 0; padding: 0; color: var(--accent); font-weight: 600; }
 .goal-card .lesson-checks { margin-top: 0.9rem; }
@@ -650,7 +617,7 @@ a.logo { text-decoration: none; }
 a.logo:hover { opacity: .8; }
 
 /* ---------- UI fixes (Dec 6) ---------- */
-/* Selected choices: a forest outline and a check mark, so "picked" never looks like "hovered" */
+/* Selected choices: a dark red outline and a check mark, so "picked" never looks like "hovered" */
 .choice:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
 .choice:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .choice:has(input:checked) strong::after { content: "\2713"; margin-left: 0.4rem; color: var(--accent); font-weight: 800; }
@@ -680,3 +647,16 @@ a.logo:hover { opacity: .8; }
   body[data-mode="lesson"] .screen .row .btn:not(.btn-text) { flex: 0 1 220px; }
   #screen-roll .row { max-width: none; }
 }
+
+/* Practice: Soundcheck and Open mic cards (Dec 28) */
+.mode-grid { display: grid; gap: 1.1rem; align-items: start; }
+@media (min-width: 900px) { .mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mode { border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.mode-art { display: block; width: 100%; height: auto; }
+.mode-body { padding: 1rem 1.1rem 1.25rem; }
+.mode-body h2 { margin: 0; font-size: 1.55rem; }
+.mode-text { margin: 0.3rem 0 0; color: var(--muted); }
+.mode-body .btn-large { margin-top: 1rem; }
+.mode-options { margin-top: 0.75rem; }
+.mode-options summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.4rem 0; }
+.mode-options .choice-group { margin-top: 0.5rem; grid-template-columns: minmax(0, 1fr); }

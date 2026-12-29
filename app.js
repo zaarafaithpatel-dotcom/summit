@@ -10,6 +10,9 @@
     2: { name: "Level 2", prepSeconds: 30, notes: true, notesWhileSpeaking: true, followUp: true, countdown: 0 }, // founder 12-02: notes show while speaking on any level with prep
     3: { name: "Level 3", prepSeconds: 0, notes: false, notesWhileSpeaking: false, followUp: false, countdown: 5 }
   };
+  // Open mic (Dec 28): your own speech, up to 2 minutes. It never touches the streak or the tour.
+  const OPEN_MIC = { name: "Open mic", prepSeconds: 0, notes: false, notesWhileSpeaking: true, followUp: false, countdown: 5 };
+  const OPEN_MIC_WARNINGS = [90, 105]; // 30 and 15 seconds before the 2 minute stop
   const SPEECH_MAX_SECONDS = 120;      // B9: auto-stop at 2 minutes
   const SPEECH_WARNINGS = [75, 90];    // B9: warnings at 75s and 90s
   const TARGET_MIN = 60;
@@ -19,7 +22,7 @@
   const ROLL_DURATION_MS = 2000;       // B8: 2 second roll
   const MIN_AGE = 13;                  // B1
   const AGE_KEY = "summit.ageCheck";
-  const MIN_CLIMB_SECONDS = 15;        // a speech must last at least this long to count as a step up
+  const MIN_STEP_SECONDS = 15;        // a speech must last at least this long to count as a step
 
   // ---------- State ----------
   const state = {
@@ -33,16 +36,17 @@
     clips: [],          // { label, url, seconds }
     timerId: null,
     phase: "main",      // "main" or "followUp"
+    openMic: false,     // speaking your own speech instead of a rolled prompt
     from: "path",       // tab the current speech started from (D25)
     session: 0,         // bumps on every start and quit, so old timers can't touch a new speech
-    pathLevel: 1,       // which mountain the Path tab shows
+    pathLevel: 1,       // which tour the Path tab shows
     landed: false,      // animate the newest step when returning to Path
     lessonJustDone: false // this speech or drill just finished today's lesson: show the summary next
   };
   const PATH_LEVEL_KEY = "summit.pathLevel";
   const TABS = ["path", "practice"];               // Leaderboard and Profile stay hidden until accounts (D25)
   // Progress bar position (out of 4) for each full-screen lesson step, speeches and the drill.
-  const LESSON_STEPS = { roll: 1, prep: 2, speak: 3, review: 4, "drill-intro": 1, "drill-speak": 2.5, "drill-review": 4, "lesson-done": 4 };
+  const LESSON_STEPS = { "open-mic": 1, roll: 1, prep: 2, speak: 3, review: 4, "drill-intro": 1, "drill-speak": 2.5, "drill-review": 4, "lesson-done": 4 };
 
   // ---------- Helpers ----------
   const $ = (id) => document.getElementById(id);
@@ -246,6 +250,7 @@
   async function startSession(level, category, from, errorBox) {
     errorBox.hidden = true;
     state.session += 1;
+    state.openMic = false;
     state.level = level;
     state.category = category;
     state.from = from;
@@ -267,6 +272,47 @@
       return;
     }
     rollPrompt();
+  }
+
+  // ---------- Open mic ----------
+  // The rules for the speech being given now.
+  function speechRules() { return state.openMic ? OPEN_MIC : LEVELS[state.level]; }
+
+  $("open-mic-btn").addEventListener("click", () => {
+    $("open-mic-error").hidden = true;
+    showScreen("open-mic");
+  });
+  $("open-mic-form").addEventListener("submit", (e) => { e.preventDefault(); startOpenMic(); });
+
+  async function startOpenMic() {
+    const errorBox = $("open-mic-error");
+    const goBtn = $("open-mic-go-btn");
+    if (goBtn.disabled) return; // a second tap while the microphone popup is open
+    errorBox.hidden = true;
+    state.session += 1;
+    const session = state.session;
+    goBtn.disabled = true;
+    let stream;
+    try {
+      stream = await getMicrophone();
+    } catch (error) {
+      if (session !== state.session) return;
+      errorBox.textContent = error.message === "unsupported"
+        ? "This browser can't record audio. Try a recent version of Chrome, Safari, Edge or Firefox."
+        : micErrorMessage(error);
+      errorBox.hidden = false;
+      return;
+    } finally { goBtn.disabled = false; }
+    if (session !== state.session) { stream.getTracks().forEach((t) => t.stop()); return; } // left while the popup was open
+    state.stream = stream;
+    state.openMic = true;
+    state.restartsLeft = 1;
+    state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
+    state.clips = [];
+    state.prompt = { text: $("open-mic-title").value.trim() || "Your own speech" };
+    $("notes").value = $("open-mic-notes").value;
+    $("takeaway").value = "";
+    beginPrep();
   }
 
   // ---------- Prompt roll ----------
@@ -319,8 +365,9 @@
   // ---------- Prep ----------
   function beginPrep() {
     if (!state.prompt) return; // guard: never start prep without a chosen prompt
-    const level = LEVELS[state.level];
+    const level = speechRules();
     showScreen("prep");
+    $("prep-eyebrow").textContent = state.openMic ? "Mic check" : "Prep time";
     $("prep-prompt").textContent = state.prompt.text;
 
     const timerEl = $("prep-timer");
@@ -332,7 +379,7 @@
     const skipBtn = $("skip-prep-btn");
 
     if (level.countdown > 0) {
-      // Level 3: short countdown, no notes.
+      // Level 3 and open mic: short countdown, no prep.
       trackWrap.hidden = true;
       notesWrap.hidden = true;
       skipBtn.hidden = true;
@@ -389,14 +436,14 @@
     return "rgb(" + mix(16) + "," + mix(8) + "," + mix(0) + ")";
   }
 
-  // Green until the last 5 seconds, then green to amber to red.
+  // Brand red until the last 5 seconds, then amber, then orange.
   function trackColor(secondsLeft) {
-    const green = cssToken("--accent");
-    if (secondsLeft > TRACK_WARN_SECONDS) return green;
+    const base = cssToken("--accent");
+    if (secondsLeft > TRACK_WARN_SECONDS) return base;
     const amber = cssToken("--track-amber");
-    const red = cssToken("--track-red");
+    const alert = cssToken("--alert");
     const t = 1 - Math.max(0, secondsLeft) / TRACK_WARN_SECONDS;
-    return t < 0.5 ? mixHex(green, amber, t / 0.5) : mixHex(amber, red, (t - 0.5) / 0.5);
+    return t < 0.5 ? mixHex(base, amber, t / 0.5) : mixHex(amber, alert, (t - 0.5) / 0.5);
   }
 
   function drawTrack(trackEl, fractionLeft, secondsLeft) {
@@ -413,11 +460,11 @@
 
   function startSpeech() {
     state.phase = "main";
-    const level = LEVELS[state.level];
+    const level = speechRules();
     showScreen("speak");
     $("speak-label").textContent = "Recording";
     $("speak-prompt").textContent = state.prompt.text;
-    document.querySelectorAll(".progress-mark").forEach((m) => { m.hidden = false; });
+    document.querySelectorAll(".progress-mark").forEach((m) => { m.hidden = state.openMic; });
 
     const notesView = $("speak-notes");
     const notes = $("notes").value.trim();
@@ -427,7 +474,7 @@
     updateRestartButton();
     $("restart-btn").hidden = false;
     $("stop-btn").disabled = false;
-    recordPhase(SPEECH_MAX_SECONDS, SPEECH_WARNINGS);
+    recordPhase(SPEECH_MAX_SECONDS, state.openMic ? OPEN_MIC_WARNINGS : SPEECH_WARNINGS);
   }
 
   function updateRestartButton() {
@@ -441,7 +488,7 @@
     const bar = $("speak-bar");
     const status = $("speak-status");
     status.classList.remove("warn");
-    status.textContent = state.phase === "main" ? "Aim for 60 to 90 seconds." : "Answer in under 45 seconds.";
+    status.textContent = state.openMic ? "Up to 2 minutes. Recording stops at 2:00." : state.phase === "main" ? "Aim for 60 to 90 seconds." : "Answer in under 45 seconds.";
     const warned = new Set();
 
     activeRecording = startRecording();
@@ -454,7 +501,8 @@
         if (elapsed >= mark && !warned.has(mark)) {
           warned.add(mark);
           status.classList.add("warn");
-          status.textContent = mark === TARGET_MAX
+          if (state.openMic) status.textContent = (SPEECH_MAX_SECONDS - mark) + " seconds left." + (mark === OPEN_MIC_WARNINGS[1] ? " Land your closing line." : "");
+          else status.textContent = mark === TARGET_MAX
             ? "90 seconds. Wrap up now. Recording stops at 2:00."
             : "75 seconds. Start heading to your conclusion.";
         }
@@ -481,7 +529,7 @@
       });
     }
 
-    if (state.phase === "main" && LEVELS[state.level].followUp) {
+    if (state.phase === "main" && speechRules().followUp) {
       startFollowUp();
     } else {
       showReview();
@@ -517,8 +565,8 @@
 
   $("stop-btn").addEventListener("click", () => {
     if (!activeRecording) return;
-    if (state.phase === "main" && speechSeconds < MIN_CLIMB_SECONDS) {
-      showSpeechCheck("Finish already?", "You've spoken for " + Math.floor(speechSeconds) + " seconds. Speeches under " + MIN_CLIMB_SECONDS + " seconds don't count as a step. You're still recording.",
+    if (state.phase === "main" && speechSeconds < MIN_STEP_SECONDS) {
+      showSpeechCheck("Finish already?", "You've spoken for " + Math.floor(speechSeconds) + " seconds. " + (state.openMic ? "" : "Speeches under " + MIN_STEP_SECONDS + " seconds don't count as a step. ") + "You're still recording.",
         "Keep speaking", "Finish now", finishPhase);
       return;
     }
@@ -539,7 +587,7 @@
     activeRecording = null;
     await recording.cancel();
     updateRestartButton();
-    recordPhase(SPEECH_MAX_SECONDS, SPEECH_WARNINGS);
+    recordPhase(SPEECH_MAX_SECONDS, state.openMic ? OPEN_MIC_WARNINGS : SPEECH_WARNINGS);
   }
 
   // ---------- Level 2 follow-up ----------
@@ -573,25 +621,25 @@
     });
   }
 
-  // ---------- Path tab (D25): the mountain is home ----------
+  // ---------- Path tab (D25): the tour is home ----------
   function initialPathLevel() {
     const saved = parseInt(safeStorageGet(PATH_LEVEL_KEY), 10);
     if (saved >= 1 && saved <= 3) return saved;
-    if (!window.SoundcheckMountain) return 1;
-    // Start on the first mountain that isn't finished yet.
-    for (let lv = 1; lv <= 3; lv++) if (window.SoundcheckMountain.summary(lv).height < window.SoundcheckMountain.PEAK) return lv;
+    if (!window.SoundcheckTour) return 1;
+    // Start on the first tour that isn't finished yet.
+    for (let lv = 1; lv <= 3; lv++) if (window.SoundcheckTour.summary(lv).height < window.SoundcheckTour.PEAK) return lv;
     return 3;
   }
 
   function renderPath() {
-    if (!window.SoundcheckMountain) return;
+    if (!window.SoundcheckTour) return;
     const lv = state.pathLevel;
-    const info = window.SoundcheckMountain.summary(lv);
+    const info = window.SoundcheckTour.summary(lv);
     const drillDone = drillDoneToday();
     const speechDone = speechDoneToday();
     $("path-streak").textContent = info.streak + (info.streak === 1 ? " day" : " days");
     $("path-step").textContent = info.height + " / " + info.peak;
-    $("path-step-label").textContent = "Steps on Mountain " + lv;
+    $("path-step-label").textContent = "Steps on Tour " + lv;
     const weekSeconds = spokenThisWeek();
     $("path-minutes").textContent = formatMinutes(weekSeconds) + " / " + WEEKLY_GOAL_MINUTES + " min";
     $("path-minutes-meter").style.width = Math.min(100, weekSeconds / (WEEKLY_GOAL_MINUTES * 60) * 100) + "%";
@@ -608,13 +656,13 @@
     $("path-start-btn").classList.toggle("btn-primary", !(speechDone && !drillDone));
     const titleNumber = document.createElement("em");
     titleNumber.textContent = String(lv);
-    $("path-title").replaceChildren("Mountain ", titleNumber);
+    $("path-title").replaceChildren("Tour ", titleNumber);
     $("path-subtitle").textContent = LEVELS[lv].name + ": " + LEVEL_BLURB[lv];
-    document.querySelectorAll(".mountain-chip").forEach((chip) => {
+    document.querySelectorAll(".tour-chip").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(parseInt(chip.dataset.level, 10) === lv));
     });
-    $("path-start-btn").textContent = info.height >= info.peak ? "Practice on this mountain" : "Start step " + (info.height + 1);
-    window.SoundcheckMountain.renderPath($("path-mountain"), lv, {
+    $("path-start-btn").textContent = info.height >= info.peak ? "Practice on this tour" : "Start step " + (info.height + 1);
+    window.SoundcheckTour.renderPath($("path-tour"), lv, {
       landed: state.landed,
       onStart: () => $("path-start-btn").click()
     });
@@ -623,7 +671,7 @@
 
   const LEVEL_BLURB = { 1: "60 seconds to prepare, notes visible.", 2: "30 seconds to prepare, notes visible, then an audience question.", 3: "No prep, a 5 second countdown." };
 
-  document.querySelectorAll(".mountain-chip").forEach((chip) => {
+  document.querySelectorAll(".tour-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       state.pathLevel = parseInt(chip.dataset.level, 10);
       safeStorageSet(PATH_LEVEL_KEY, String(state.pathLevel));
@@ -631,21 +679,21 @@
     });
   });
 
-  // Each finished speech moves the climber one step up the mountain for that level (B20).
-  function climbAfterSpeech(seconds) {
-    const note = $("review-climb");
-    if (!window.SoundcheckMountain) { note.textContent = ""; return; }
-    if (seconds < MIN_CLIMB_SECONDS) {
-      note.textContent = "Speeches need to last at least " + MIN_CLIMB_SECONDS + " seconds to count as a step up.";
+  // Each finished speech moves you one step along that level's tour (B20).
+  function stepAfterSpeech(seconds) {
+    const note = $("review-step");
+    if (!window.SoundcheckTour) { note.textContent = ""; return; }
+    if (seconds < MIN_STEP_SECONDS) {
+      note.textContent = "Speeches need to last at least " + MIN_STEP_SECONDS + " seconds to count as a step.";
       return;
     }
-    const result = window.SoundcheckMountain.recordSpeech(state.level);
+    const result = window.SoundcheckTour.recordSpeech(state.level);
     state.landed = result.after > result.before;
     if (result.peakAlready) note.textContent = "You're already at the podium. Keep practicing to stay sharp.";
     else if (result.reachedPeak) note.textContent = "You made it to the podium!";
-    else if (result.reachedCamp) note.textContent = "Base camp reached! You can't slip below here.";
-    else if (result.weatherBefore !== "clear") note.textContent = "Welcome back! The weather cleared and you climbed a step.";
-    else note.textContent = "One step higher.";
+    else if (result.openedRoom) note.textContent = "The " + window.SoundcheckTour.ROOMS[result.after].toLowerCase() + " is open! You can't drop out of it now.";
+    else if (result.lightsBefore !== "on") note.textContent = "Welcome back! The lights are up and you moved one step on.";
+    else note.textContent = "One step closer to the podium.";
   }
 
   // If the built-in player can't play a recording, swap in a simple player that decodes the audio
@@ -694,20 +742,28 @@
     releaseMicrophone();
     showScreen("review");
     $("review-prompt").textContent = state.prompt.text;
-    $("review-level").textContent = LEVELS[state.level].name;
+    $("review-level").textContent = speechRules().name;
 
     const main = state.clips.find((c) => c.label === "Your speech");
     const seconds = main ? main.seconds : 0;
     $("review-length").textContent = formatTime(seconds);
     const lessonWasDone = speechDoneToday() && drillDoneToday();
     addSpokenToday(state.clips.reduce((sum, c) => sum + (c.seconds || 0), 0));
-    climbAfterSpeech(seconds);
+    if (state.openMic) $("review-step").textContent = "Your streak and your tour stay as they are.";
+    else stepAfterSpeech(seconds);
     // If the drill was already done today and this speech finishes the lesson, the button leads to the summary.
-    state.lessonJustDone = !lessonWasDone && speechDoneToday() && drillDoneToday();
-    $("again-btn").textContent = state.lessonJustDone ? "Continue" : "Back to the mountain";
+    state.lessonJustDone = !state.openMic && !lessonWasDone && speechDoneToday() && drillDoneToday();
+    $("again-btn").textContent = state.openMic ? "Back to practice" : state.lessonJustDone ? "Continue" : "Back to the tour";
+    $("rerun-btn").hidden = !state.openMic;
+    $("review-first-check").textContent = state.openMic
+      ? "Did your first sentence make people want to hear more?"
+      : "Did your first sentence answer the prompt directly?";
 
     const note = $("review-length-note");
-    if (seconds < TARGET_MIN) {
+    if (state.openMic) {
+      note.textContent = "You used the full 2 minutes. Listen back to check that your ending made it in.";
+      note.hidden = seconds < SPEECH_MAX_SECONDS - 1;
+    } else if (seconds < TARGET_MIN) {
       note.textContent = "That was under 60 seconds. Next time, try adding one more reason or example before you close.";
       note.hidden = false;
     } else if (seconds > TARGET_MAX) {
@@ -735,21 +791,25 @@
     });
   }
 
-  // After a speech, go back to the mountain you just climbed so you see your step land.
+  // After a speech, go back to the tour so you see your step land.
   $("again-btn").addEventListener("click", () => {
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
     state.clips = [];
     state.session += 1;
+    if (state.openMic) { state.openMic = false; route(); return; }
     state.pathLevel = state.level;
     safeStorageSet(PATH_LEVEL_KEY, String(state.pathLevel));
     if (state.lessonJustDone) { state.lessonJustDone = false; showLessonDone(); return; }
     if (location.hash === "#path") showScreen("path"); else location.hash = "path";
   });
 
+  // Open mic: give the same speech again, with the same title and notes.
+  $("rerun-btn").addEventListener("click", () => { state.openMic = false; showScreen("open-mic"); });
+
   // ---------- Drill: Cut the ums (D27, D34) ----------
   // Simple version approved Dec 3: 30 seconds on a mini prompt, then the user counts their own ums.
   // AI counting replaces the self-count in week 3 (D30). The drill completes today's lesson;
-  // only speeches move the climber up the mountain.
+  // only prompt speeches move you along the tour.
   const DRILL_SECONDS = 30;
   const DRILL_COUNTDOWN = 3;
   const DRILL_KEY = "summit.drill";
@@ -779,10 +839,10 @@
       return { history: Array.isArray(data.history) ? data.history.slice(-30) : [] };
     } catch (e) { return { history: [] }; }
   }
-  // A speech on any mountain counts toward today's lesson.
+  // A speech on any tour counts toward today's lesson.
   function speechDoneToday() {
-    if (!window.SoundcheckMountain) return false;
-    return [1, 2, 3].some((lv) => window.SoundcheckMountain.summary(lv).practicedToday);
+    if (!window.SoundcheckTour) return false;
+    return [1, 2, 3].some((lv) => window.SoundcheckTour.summary(lv).practicedToday);
   }
   function drillDoneToday() {
     const log = loadDrillLog();
@@ -921,7 +981,7 @@
 
     state.lessonJustDone = firstToday && speechDoneToday();
     $("drill-review-title").textContent = "Drill done";
-    $("drill-done-btn").textContent = state.lessonJustDone ? "Continue" : "Back to the mountain";
+    $("drill-done-btn").textContent = state.lessonJustDone ? "Continue" : "Back to the tour";
     $("drill-result").textContent = message;
     $("drill-result").hidden = false;
     $("drill-count-wrap").hidden = true;
@@ -987,9 +1047,9 @@
   function showLessonDone() {
     showScreen("lesson-done");
     const lv = state.pathLevel;
-    const info = window.SoundcheckMountain ? window.SoundcheckMountain.summary(lv) : { height: 0, peak: 20, streak: 0 };
+    const info = window.SoundcheckTour ? window.SoundcheckTour.summary(lv) : { height: 0, peak: 20, streak: 0 };
     $("done-steps").textContent = info.height + " / " + info.peak;
-    $("done-steps-note").textContent = "Mountain " + lv;
+    $("done-steps-note").textContent = "Tour " + lv;
     $("done-spoken").textContent = formatTime(spokenToday());
     // Today's first drill (the lesson drill) compared with the drill before it.
     const all = loadDrillLog().history;
@@ -999,7 +1059,7 @@
     $("done-ums").textContent = todayFirst ? String(todayFirst.c) : "-";
     $("done-ums-note").textContent = !todayFirst ? "" : !before ? "Your starting point"
       : todayFirst.c < before.c ? "Down from " + before.c : todayFirst.c === before.c ? "Same as last time" : "Last time: " + before.c;
-    $("done-streak").textContent = info.streak > 1 ? info.streak + " days in a row on this mountain." : "Day 1 of your streak. Come back tomorrow to keep it going.";
+    $("done-streak").textContent = info.streak > 1 ? info.streak + " days in a row on this tour." : "Day 1 of your streak. Come back tomorrow to keep it going.";
     const hero = document.querySelector(".done-hero");
     hero.classList.remove("is-celebrating");
     if (!reducedMotion) { void hero.offsetWidth; hero.classList.add("is-celebrating"); }
@@ -1019,6 +1079,7 @@
     releaseMicrophone();
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
     state.clips = [];
+    state.openMic = false;
     $("quit-confirm").hidden = true;
     route();
   }
@@ -1027,6 +1088,8 @@
     // On a review screen the speech or drill is already finished: just leave.
     if (!$("screen-review").hidden) { $("again-btn").click(); return; }
     if (!$("screen-drill-review").hidden || !$("screen-lesson-done").hidden) { quitLesson(); return; }
+    if (!$("screen-open-mic").hidden) { quitLesson(); return; } // nothing recorded yet
+    $("quit-text").textContent = state.openMic ? "The recording is deleted." : "It won't count as a step, and the recording is deleted.";
     $("quit-confirm").hidden = false;
     $("keep-going-btn").focus();
   });
