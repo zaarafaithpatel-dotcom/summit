@@ -1,4 +1,4 @@
-// SUMMIT. mountain progress (B19 to B23, D18): one mountain per level, practice-based climbing,
+// Soundcheck mountain progress (B19 to B23, D18): one mountain per level, practice-based climbing,
 // base camps, snow days and slipping. Progress is kept only in this browser (localStorage).
 // Until scores exist (and pass E3), the ridge is a plain slope: every finished speech is one step up.
 
@@ -333,5 +333,5 @@
     requestAnimationFrame(() => { scroller.scrollLeft = Math.max(0, focusX - scroller.clientWidth / 2); });
   }
 
-  window.SummitMountain = { render: render, renderPath: renderPath, summary: summary, recordSpeech: recordSpeech, PEAK: PEAK, _test: { currentStatus: currentStatus, daysBetween: daysBetween, dayKey: dayKey, STORAGE_KEY: STORAGE_KEY } };
+  window.SoundcheckMountain = { render: render, renderPath: renderPath, summary: summary, recordSpeech: recordSpeech, PEAK: PEAK, _test: { currentStatus: currentStatus, daysBetween: daysBetween, dayKey: dayKey, STORAGE_KEY: STORAGE_KEY } };
 })();

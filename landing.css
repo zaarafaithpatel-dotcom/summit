@@ -1,4 +1,4 @@
-/* SUMMIT. homepage (Dec 5 draft, getavori-style): one column, full-screen drawn (SVG) hero with drifting haze, sharp on every screen,
+/* Soundcheck homepage (Dec 5 draft, getavori-style): one column, full-screen drawn (SVG) hero with drifting haze, sharp on every screen,
    bold tight sans headlines with italic serif key words, CSS-only motion.
    Brand palette: pastel green + forest green, no neons. */
 :root {
@@ -12,7 +12,7 @@
   --muted: #4c6455;
   --line: #cfe3d5;
   --on-forest: #f2f9f4;
-  --sans: "SUMMIT Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Soundcheck Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --gutter: max(5vw, 16px);
   --ease-out: cubic-bezier(.2, .7, .2, 1);

@@ -1,4 +1,4 @@
-# SUMMIT. on Firebase
+# Soundcheck on Firebase
 
 The whole website moves from GitHub Pages to **Firebase Hosting** (decision D52, Dec 6). The AI helper moves from the Cloudflare Worker to **Cloud Functions** (D50). The code still lives in this GitHub repository: every push to `main` deploys the site to Firebase automatically.
 

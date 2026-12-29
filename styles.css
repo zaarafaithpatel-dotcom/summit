@@ -1,4 +1,4 @@
-/* SUMMIT. styles: calm, friendly, green palette, light and dark follow the device (B13) */
+/* Soundcheck styles: calm, friendly, green palette, light and dark follow the device (B13) */
 
 :root {
   --bg: #f6faf7;
@@ -543,7 +543,7 @@ body[data-mode="lesson"] .site-header { display: none; }
   --rock-far: #c9e3d1;
   --radius: 24px;
   --shadow: none;
-  --sans: "SUMMIT Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Soundcheck Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 }
 

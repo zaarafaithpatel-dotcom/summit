@@ -1,4 +1,4 @@
-// SUMMIT. impromptu practice: plain JavaScript, no dependencies.
+// Soundcheck impromptu practice: plain JavaScript, no dependencies.
 // Recordings live only in memory for this tab (B12). Nothing is uploaded.
 
 (function () {
@@ -577,16 +577,16 @@
   function initialPathLevel() {
     const saved = parseInt(safeStorageGet(PATH_LEVEL_KEY), 10);
     if (saved >= 1 && saved <= 3) return saved;
-    if (!window.SummitMountain) return 1;
+    if (!window.SoundcheckMountain) return 1;
     // Start on the first mountain that isn't finished yet.
-    for (let lv = 1; lv <= 3; lv++) if (window.SummitMountain.summary(lv).height < window.SummitMountain.PEAK) return lv;
+    for (let lv = 1; lv <= 3; lv++) if (window.SoundcheckMountain.summary(lv).height < window.SoundcheckMountain.PEAK) return lv;
     return 3;
   }
 
   function renderPath() {
-    if (!window.SummitMountain) return;
+    if (!window.SoundcheckMountain) return;
     const lv = state.pathLevel;
-    const info = window.SummitMountain.summary(lv);
+    const info = window.SoundcheckMountain.summary(lv);
     const drillDone = drillDoneToday();
     const speechDone = speechDoneToday();
     $("path-streak").textContent = info.streak + (info.streak === 1 ? " day" : " days");
@@ -614,7 +614,7 @@
       chip.setAttribute("aria-pressed", String(parseInt(chip.dataset.level, 10) === lv));
     });
     $("path-start-btn").textContent = info.height >= info.peak ? "Practice on this mountain" : "Start step " + (info.height + 1);
-    window.SummitMountain.renderPath($("path-mountain"), lv, {
+    window.SoundcheckMountain.renderPath($("path-mountain"), lv, {
       landed: state.landed,
       onStart: () => $("path-start-btn").click()
     });
@@ -634,12 +634,12 @@
   // Each finished speech moves the climber one step up the mountain for that level (B20).
   function climbAfterSpeech(seconds) {
     const note = $("review-climb");
-    if (!window.SummitMountain) { note.textContent = ""; return; }
+    if (!window.SoundcheckMountain) { note.textContent = ""; return; }
     if (seconds < MIN_CLIMB_SECONDS) {
       note.textContent = "Speeches need to last at least " + MIN_CLIMB_SECONDS + " seconds to count as a step up.";
       return;
     }
-    const result = window.SummitMountain.recordSpeech(state.level);
+    const result = window.SoundcheckMountain.recordSpeech(state.level);
     state.landed = result.after > result.before;
     if (result.peakAlready) note.textContent = "You're already at the peak. Keep practicing to stay sharp.";
     else if (result.reachedPeak) note.textContent = "You reached the peak!";
@@ -781,8 +781,8 @@
   }
   // A speech on any mountain counts toward today's lesson.
   function speechDoneToday() {
-    if (!window.SummitMountain) return false;
-    return [1, 2, 3].some((lv) => window.SummitMountain.summary(lv).practicedToday);
+    if (!window.SoundcheckMountain) return false;
+    return [1, 2, 3].some((lv) => window.SoundcheckMountain.summary(lv).practicedToday);
   }
   function drillDoneToday() {
     const log = loadDrillLog();
@@ -987,7 +987,7 @@
   function showLessonDone() {
     showScreen("lesson-done");
     const lv = state.pathLevel;
-    const info = window.SummitMountain ? window.SummitMountain.summary(lv) : { height: 0, peak: 20, streak: 0 };
+    const info = window.SoundcheckMountain ? window.SoundcheckMountain.summary(lv) : { height: 0, peak: 20, streak: 0 };
     $("done-steps").textContent = info.height + " / " + info.peak;
     $("done-steps-note").textContent = "Mountain " + lv;
     $("done-spoken").textContent = formatTime(spokenToday());

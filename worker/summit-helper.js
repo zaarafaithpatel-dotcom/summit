@@ -1,7 +1,7 @@
-// SUMMIT. helper (Cloudflare Worker)
+// Soundcheck helper (Cloudflare Worker)
 // READ BEFORE MERGING (B17): this file handles API keys and user audio.
 //
-// What it does: receives one recorded speech from the SUMMIT. website, sends it to
+// What it does: receives one recorded speech from the Soundcheck website, sends it to
 // AssemblyAI for a word-for-word transcript (filler words kept), deletes the transcript
 // from AssemblyAI, and returns the words to the browser. Nothing is stored here.
 //
@@ -54,7 +54,7 @@ export default {
 
 async function handleTranscribe(request, env, origin, allowed, cors) {
   // 1. Only our own website may call the helper.
-  if (!allowed.includes(origin)) return json({ error: "This helper only works from the SUMMIT. website." }, 403, cors);
+  if (!allowed.includes(origin)) return json({ error: "This helper only works from the Soundcheck website." }, 403, cors);
 
   // 2. Server must be configured.
   if (!env.ASSEMBLYAI_API_KEY || !env.INVITE_CODE || !env.TURNSTILE_SECRET) {

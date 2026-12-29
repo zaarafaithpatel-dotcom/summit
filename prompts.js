@@ -1,4 +1,4 @@
-// SUMMIT. prompt bank.
+// Soundcheck prompt bank.
 // B8: target is 150 prompts, AI-drafted and founder-reviewed.
 // 148 prompts: the first 36 since Nov 30, 112 more added Dec 9 after the founder's review (D10).
 // Categories: persuasive, fun, everyday.
