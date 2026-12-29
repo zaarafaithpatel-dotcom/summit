@@ -72,5 +72,9 @@
     return data;
   }
 
-  window.SoundcheckFeedback = { ready: Boolean(HELPER_URL && TURNSTILE_SITE_KEY), transcribe };
+  // Hidden from everyone until testing is done: only app.html?speechcheck shows it. The invite code still applies.
+  // To turn it on for all, set LIVE to true.
+  const LIVE = false;
+  const testing = new URLSearchParams(window.location.search).has("speechcheck");
+  window.SoundcheckFeedback = { ready: Boolean(HELPER_URL && TURNSTILE_SITE_KEY && (LIVE || testing)), transcribe };
 })();
