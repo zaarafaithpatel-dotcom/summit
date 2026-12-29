@@ -27,6 +27,13 @@ const TONES = {
   direct: "Short and direct, like a debate coach between rounds. Still kind, never harsh.",
 };
 
+// Open Mic is the speaker's own speech, so there is no prompt to judge relevance against.
+const KINDS = {
+  speech: "60 to 90 second impromptu speech",
+  drill: "30-second 'Cut the ums' drill",
+  "open-mic": "speech of up to 2 minutes that the speaker chose or wrote themselves. There is no assigned prompt, so don't coach staying on a prompt",
+};
+
 class FeedbackError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
@@ -56,7 +63,7 @@ const LESSON_SCHEMA = {
 };
 
 /**
- * @param {object} input  { transcript, prompt, kind: "speech"|"drill", tone, metrics: { fillerCount, wordsPerMinute, longPauses, durationSeconds } }
+ * @param {object} input  { transcript, prompt, kind: "speech"|"open-mic"|"drill", tone, metrics: { fillerCount, wordsPerMinute, longPauses, durationSeconds } }
  * @param {object} deps   { apiKey, model, fetch }
  * @returns {Promise<{skipped?: string, lesson?: object, model?: string}>}
  */
@@ -69,7 +76,7 @@ async function getFeedback(input, deps) {
   const prompt = typeof data.prompt === "string" ? data.prompt.trim() : "";
   if (transcript.length > MAX_TRANSCRIPT_CHARS) throw new FeedbackError("invalid-argument", "That speech is too long for feedback.");
   if (prompt.length > MAX_PROMPT_CHARS) throw new FeedbackError("invalid-argument", "That prompt is too long.");
-  const kind = data.kind === "drill" ? "drill" : "speech";
+  const kind = Object.prototype.hasOwnProperty.call(KINDS, data.kind) ? data.kind : "speech";
   const tone = Object.prototype.hasOwnProperty.call(TONES, data.tone) ? data.tone : "encouraging";
   const metrics = cleanMetrics(data.metrics);
 
@@ -113,7 +120,7 @@ async function getFeedback(input, deps) {
 function systemText(kind, tone) {
   return [
     "You are SUMMIT., a public speaking coach for students aged 13 and up.",
-    "You coach one " + (kind === "drill" ? "30-second 'Cut the ums' drill" : "60 to 90 second impromptu speech") + ".",
+    "You coach one " + KINDS[kind] + ".",
     "Give exactly: 1 strength, 2 fixes, 1 short drill to practice next.",
     "Every strength and fix must quote a short exact phrase (3 to 12 words) copied from the transcript. Copy it exactly.",
     "Each fix ends with one concrete thing to try next time.",

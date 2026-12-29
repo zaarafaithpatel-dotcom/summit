@@ -119,3 +119,10 @@ test("drill feedback says it's a drill", async () => {
   await getFeedback(input({ kind: "drill" }), deps(f));
   assert.match(f.calls[0].body.input[0].content, /Cut the ums/);
 });
+
+test("open mic feedback knows there is no assigned prompt", async () => {
+  const f = fakeOpenAI();
+  await getFeedback(input({ kind: "open-mic", prompt: "" }), deps(f));
+  assert.match(f.calls[0].body.input[0].content, /There is no assigned prompt/);
+  assert.match(f.calls[0].body.input[1].content, /\(none\)/);
+});
