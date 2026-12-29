@@ -663,6 +663,8 @@ a.logo:hover { opacity: .8; }
 /* Transcript after a speech (P27). Fillers highlighted, long pauses marked, words from the helper as text only. */
 .ai-block { margin-bottom: 1.5rem; }
 .ai-block .btn { margin-top: .75rem; }
+.check-row { display: flex; align-items: center; gap: .65rem; min-height: 44px; margin-top: .75rem; font-weight: 600; cursor: pointer; }
+.check-row input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
 .ai-block h3 { margin: 1.25rem 0 .35rem; }
 .transcript-text { line-height: 1.9; max-width: 65ch; }
 .w-filler { background: #f6dcc4; color: #7a3d12; border-radius: 4px; padding: 1px 3px; font-weight: 700; }
