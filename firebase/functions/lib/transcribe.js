@@ -1,4 +1,4 @@
-// SUMMIT. helper core: checks one recorded speech and turns it into a word-for-word transcript.
+// Soundcheck helper core: checks one recorded speech and turns it into a word-for-word transcript.
 // READ BEFORE MERGING (B17): this file handles API keys and user audio.
 //
 // Kept separate from Firebase so it can be tested without the Firebase tools: everything it needs

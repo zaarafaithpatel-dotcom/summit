@@ -1,4 +1,4 @@
-// SUMMIT. homepage: reveals and lazy videos (the hero is a drawn SVG animated by CSS). All motion is CSS; this file only
+// Soundcheck homepage: reveals and lazy videos (the hero is a drawn SVG animated by CSS). All motion is CSS; this file only
 // adds classes and loads/plays videos. Nothing moves when the visitor has reduce motion on.
 (function () {
   "use strict";
