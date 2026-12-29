@@ -6,10 +6,10 @@
   <title>Soundcheck | Impromptu speaking practice</title>
   <meta name="description" content="Practice impromptu speaking with random prompts, timed prep and recorded speeches.">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; frame-src https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.gstatic.com; media-src 'self' blob:; connect-src 'self' https://us-central1-summit-app-c1417.cloudfunctions.net https://content-firebaseappcheck.googleapis.com https://www.google.com https://www.recaptcha.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-28c">
-  <link rel="stylesheet" href="styles.css?v=2026-12-28c">
+  <link rel="stylesheet" href="fonts/fonts.css?v=2026-12-28d">
+  <link rel="stylesheet" href="styles.css?v=2026-12-28d">
 </head>
 <body>
   <header class="site-header">
@@ -110,7 +110,7 @@
 
       <div class="mode-grid">
       <article class="mode">
-        <img class="mode-art" src="assets/card-soundcheck.svg?v=2026-12-28c" alt="" width="360" height="140">
+        <img class="mode-art" src="assets/card-soundcheck.svg?v=2026-12-28d" alt="" width="360" height="140">
         <div class="mode-body">
           <h2>Soundcheck</h2>
           <p class="mode-text">Roll a prompt, prep, and speak for 60 to 90 seconds. Adds to your streak and your tour.</p>
@@ -147,7 +147,7 @@
       </article>
 
       <article class="mode">
-        <img class="mode-art" src="assets/card-open-mic.svg?v=2026-12-28c" alt="" width="360" height="140">
+        <img class="mode-art" src="assets/card-open-mic.svg?v=2026-12-28d" alt="" width="360" height="140">
         <div class="mode-body">
           <h2>Open mic</h2>
           <p class="mode-text">Bring your own speech, up to 2 minutes, and test it. Your streak stays as it is.</p>
@@ -155,7 +155,7 @@
         </div>
       </article>
       </div>
-      <p class="fine-print">Your recording stays in this browser tab and is deleted when you leave. Nothing is uploaded.</p>
+      <p class="fine-print">Your recording stays in this browser tab and is deleted when you leave. <span class="upload-note">Nothing is uploaded.</span></p>
 
       <h2 class="drill-heading">Drills</h2>
       <p class="lead">Short reps on one skill.</p>
@@ -172,7 +172,7 @@
         <input id="open-mic-title" type="text" maxlength="80" placeholder="e.g. Student council speech">
         <label for="open-mic-notes" class="field-label">Notes (optional, they stay on screen)</label>
         <textarea id="open-mic-notes" rows="6" placeholder="- Opening line&#10;- Main points&#10;- Closing line"></textarea>
-        <p class="fine-print">You get up to 2 minutes, then recording stops by itself. Nothing is uploaded.</p>
+        <p class="fine-print">You get up to 2 minutes, then recording stops by itself. <span class="upload-note">Nothing is uploaded.</span></p>
         <button id="open-mic-go-btn" class="btn btn-primary btn-large" type="submit">Step up to the mic</button>
         <p id="open-mic-error" class="notice error" role="alert" hidden></p>
       </form>
@@ -320,8 +320,30 @@
       <div id="review-audio" class="stack"></div>
       </div>
       <div class="review-col">
+      <!-- AI feedback. Stays hidden until the helper is connected (firebase-config.js). Nothing is sent before the tap. -->
+      <section id="review-ai" class="ai-block" hidden>
+        <h2>Get feedback</h2>
+        <div id="ai-ask">
+          <p class="fine-print">If you tap the button, this recording goes to AssemblyAI to be turned into text, and the text goes to OpenAI to write your feedback. We don't keep either one. OpenAI can hold the text for up to 30 days for safety checks. The feedback is written by AI and can be wrong. Don't share private details in a speech you send.</p>
+          <label for="invite-code" class="field-label">Invite code</label>
+          <input id="invite-code" type="text" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button id="ai-btn" class="btn" type="button">Get AI feedback</button>
+        </div>
+        <p id="ai-status" class="fine-print" role="status" aria-live="polite"></p>
+        <div id="ai-lesson" hidden></div>
+        <div id="ai-transcript" hidden>
+          <h3>Your transcript</h3>
+          <dl class="stats">
+            <div><dt>Ums and uhs</dt><dd id="t-fillers"></dd></div>
+            <div><dt>Words a minute</dt><dd id="t-wpm"></dd></div>
+            <div><dt>Long pauses</dt><dd id="t-pauses"></dd></div>
+          </dl>
+          <p id="transcript-thin" class="fine-print" hidden>Short speeches are hard to judge fairly, so treat these numbers lightly.</p>
+          <p id="transcript-text" class="transcript-text"></p>
+        </div>
+      </section>
       <h2 class="review-check-title">Quick self-check</h2>
-      <p class="fine-print">AI feedback is coming later. For now, listen once and answer these honestly.</p>
+      <p id="self-check-intro" class="fine-print">AI feedback is coming later. For now, listen once and answer these honestly.</p>
       <ol class="checklist">
         <li id="review-first-check">Did your first sentence answer the prompt directly?</li>
         <li>Could a listener name your main reasons after one listen?</li>
@@ -362,8 +384,11 @@
     </div>
   </div>
 
-  <script src="prompts.js?v=2026-12-28c"></script>
-  <script src="tour.js?v=2026-12-28c"></script>
-  <script src="app.js?v=2026-12-28c"></script>
+  <script src="prompts.js?v=2026-12-28d"></script>
+  <script src="tour.js?v=2026-12-28d"></script>
+  <script src="metrics.js?v=2026-12-28d"></script>
+  <script src="firebase-config.js?v=2026-12-28d"></script>
+  <script src="app.js?v=2026-12-28d"></script>
+  <script type="module" src="feedback-client.js?v=2026-12-28d"></script>
 </body>
 </html>

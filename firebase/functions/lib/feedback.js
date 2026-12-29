@@ -90,7 +90,7 @@ async function getFeedback(input, deps) {
       { role: "system", content: systemText(kind, tone) },
       { role: "user", content: userText(prompt, transcript, metrics) },
     ],
-    text: { format: { type: "json_schema", name: "summit_lesson", strict: true, schema: LESSON_SCHEMA } },
+    text: { format: { type: "json_schema", name: "soundcheck_lesson", strict: true, schema: LESSON_SCHEMA } },
     max_output_tokens: 700,
   };
 
@@ -119,7 +119,7 @@ async function getFeedback(input, deps) {
 
 function systemText(kind, tone) {
   return [
-    "You are SUMMIT., a public speaking coach for students aged 13 and up.",
+    "You are Soundcheck, a public speaking coach for students aged 13 and up.",
     "You coach one " + KINDS[kind] + ".",
     "Give exactly: 1 strength, 2 fixes, 1 short drill to practice next.",
     "Every strength and fix must quote a short exact phrase (3 to 12 words) copied from the transcript. Copy it exactly.",
