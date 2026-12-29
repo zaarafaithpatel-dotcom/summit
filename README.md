@@ -1,4 +1,4 @@
-# Soundcheck
+# Soundcheck.
 
 Impromptu speaking practice. Plain HTML, CSS and JavaScript. No build step, no packages.
 
