@@ -90,10 +90,7 @@ async function handleTranscribe(request, env, origin, allowed, cors) {
   if (audio.byteLength === 0) return json({ error: "The recording was empty." }, 400, cors);
   if (!looksLikeAudio(audio)) return json({ error: "That file doesn't look like a recording." }, 415, cors);
 
-  // 7a. With the Workers AI binding, the speech is transcribed inside Cloudflare and goes to no other company.
-  if (env.AI) return await transcribeOnCloudflare(env, audio, type, cors);
-
-  // 7b. Otherwise use AssemblyAI. Transcribe, then delete the transcript at AssemblyAI (B12: nothing kept).
+  // 7. Transcribe, then delete the transcript at AssemblyAI (B12: nothing kept).
   const auth = { authorization: env.ASSEMBLYAI_API_KEY };
   const upload = await fetchJson(ASSEMBLYAI_BASE + "/v2/upload", { method: "POST", headers: auth, body: audio });
   if (!upload.upload_url) throw new Error("upload_failed");
@@ -132,37 +129,6 @@ async function handleTranscribe(request, env, origin, allowed, cors) {
     durationSeconds: typeof result.audio_duration === "number" ? result.audio_duration : null,
     model: result.speech_model_used || null,
   }, 200, cors);
-}
-
-// Speech to text on Cloudflare (Deepgram's nova-3 model, run by Workers AI). Cloudflare says it doesn't train on
-// this content or keep it: https://developers.cloudflare.com/workers-ai/platform/data-usage/
-// The free plan gives about 21 minutes of speech a day, then calls fail (no charge) until midnight UTC.
-async function transcribeOnCloudflare(env, audio, type, cors) {
-  let out;
-  try {
-    out = await env.AI.run("@cf/deepgram/nova-3", {
-      audio: { body: new Response(audio).body, contentType: type },
-      language: "en",
-      filler_words: true, // keep "um" and "uh" (D13)
-      punctuate: true,
-      mip_opt_out: true, // also opt out of Deepgram's own model improvement program
-    });
-  } catch (err) {
-    const message = String((err && err.message) || "");
-    if (/neuron|4006|daily|allocation/i.test(message)) {
-      return json({ error: "Today's free speech checks are used up. They come back tomorrow. You can still listen back." }, 429, cors);
-    }
-    console.log("workers_ai_failed", message.slice(0, 120)); // the service's error text, never the speech
-    return json({ error: "We couldn't transcribe that recording. Please try again." }, 502, cors);
-  }
-  const channel = out && out.results && out.results.channels && out.results.channels[0];
-  const best = channel && channel.alternatives && channel.alternatives[0];
-  if (!best) return json({ error: "We couldn't transcribe that recording. Please try again." }, 502, cors);
-  // Times come in seconds; the website expects milliseconds.
-  const words = (best.words || []).map((w) => ({
-    text: String(w.punctuated_word || w.word), start: Math.round(w.start * 1000), end: Math.round(w.end * 1000), confidence: Number(w.confidence),
-  }));
-  return json({ text: best.transcript || "", words, durationSeconds: null, model: "nova-3" }, 200, cors);
 }
 
 // ---------- helpers ----------
