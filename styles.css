@@ -660,3 +660,10 @@ a.logo:hover { opacity: .8; }
 .mode-options { margin-top: 0.75rem; }
 .mode-options summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 0.4rem 0; }
 .mode-options .choice-group { margin-top: 0.5rem; grid-template-columns: minmax(0, 1fr); }
+/* Transcript after a speech (P27). Fillers highlighted, long pauses marked, words from the helper as text only. */
+.ai-block { margin-bottom: 1.5rem; }
+.ai-block .btn { margin-top: .75rem; }
+.ai-block h3 { margin: 1.25rem 0 .35rem; }
+.transcript-text { line-height: 1.9; max-width: 65ch; }
+.w-filler { background: #f6dcc4; color: #7a3d12; border-radius: 4px; padding: 1px 3px; font-weight: 700; }
+.w-pause { display: inline-block; background: var(--accent-soft); color: var(--muted); border-radius: 4px; padding: 0 5px; font-size: 0.8rem; margin: 0 2px; }

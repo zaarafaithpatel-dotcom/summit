@@ -22,10 +22,10 @@ Nothing is stored by the helper, and it never logs audio, transcripts or keys.
 
 ## Set it up in the Cloudflare dashboard (no Terminal needed)
 
-1. **Workers & Pages** > open `summit-helper`. (If it doesn't exist yet: **Create application** > **Hello World** > name it `summit-helper` > **Deploy**.)
-2. **Edit code**. Delete everything in the editor, paste the whole of `summit-helper.js`, then click **Deploy**.
+1. **Workers & Pages** > open `soundcheck-helper`. (If it doesn't exist yet: **Create application** > **Hello World** > name it `soundcheck-helper` > **Deploy**.)
+2. **Edit code**. Delete everything in the editor, paste the whole of `soundcheck-helper.js`, then click **Deploy**.
 3. **Turnstile** (left menu) > **Add widget**. Name: `Soundcheck helper`. Hostname: `zaarafaithpatel-dotcom.github.io`. Widget mode: **Managed**. Create it. You get a **site key** (public, fine to share) and a **secret key** (private).
-4. Back in `summit-helper` > **Settings** > **Variables and Secrets** > **Add**:
+4. Back in `soundcheck-helper` > **Settings** > **Variables and Secrets** > **Add**:
 
    | Name | Type | Value |
    |---|---|---|
@@ -35,7 +35,7 @@ Nothing is stored by the helper, and it never logs audio, transcripts or keys.
    | `ASSEMBLYAI_API_KEY` | Secret | your AssemblyAI key |
 
    Type secrets straight into Cloudflare. Never paste them into chat, the website files or GitHub.
-5. Open `https://summit-helper.YOUR-SUBDOMAIN.workers.dev/health` in a browser. You should see `{"ok":true}`.
+5. Open `https://soundcheck-helper.YOUR-SUBDOMAIN.workers.dev/health` in a browser. You should see `{"ok":true}`.
 6. Send Claude the **site key** and the helper address so they can be added to `transcribe-test.html`.
 
 ## Spending safety

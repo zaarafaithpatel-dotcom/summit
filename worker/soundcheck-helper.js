@@ -11,7 +11,7 @@
 // checked while reading, and an optional rate limiter caps requests per visitor. The API key lives only in Cloudflare
 // secrets, never in the website or the repo.
 //
-// Settings (Cloudflare dashboard > Workers & Pages > summit-helper > Settings > Variables and Secrets):
+// Settings (Cloudflare dashboard > Workers & Pages > soundcheck-helper > Settings > Variables and Secrets):
 //   ASSEMBLYAI_API_KEY  secret  AssemblyAI key
 //   INVITE_CODE         secret  code shared with friend testers
 //   TURNSTILE_SECRET    secret  Turnstile widget secret key
@@ -76,7 +76,7 @@ async function handleTranscribe(request, env, origin, allowed, cors) {
   if (!human) return json({ error: "The human check expired or failed. Please try again." }, 403, cors);
 
   // 5. Invite code (friends test).
-  const invite = request.headers.get("X-Invite-Code") || "";
+  const invite = decodeInvite(request.headers.get("X-Invite-Code") || "");
   if (invite.length > 200 || !(await sameText(invite, env.INVITE_CODE))) return json({ error: "That invite code doesn't match." }, 401, cors);
 
   // 6. Audio type and size. The size is enforced while reading, so a huge upload is cut off early,
@@ -132,6 +132,11 @@ async function handleTranscribe(request, env, origin, allowed, cors) {
 }
 
 // ---------- helpers ----------
+
+// Headers can't carry every character, so the website URL-encodes the code.
+function decodeInvite(raw) {
+  try { return decodeURIComponent(raw); } catch (e) { return ""; }
+}
 
 function allowedOrigins(env) {
   return String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);

@@ -789,10 +789,115 @@
       audio.src = clip.url;
       audioWrap.append(label, audio);
     });
+
+    offerAi(main);
+  }
+
+  // ---------- Transcript and counts after a Soundcheck or an Open Mic ----------
+  // Nothing leaves the device until the person taps "Check my speech" (feedback-client.js sends it).
+  // The section stays hidden until feedback-client.js has its two settings, so the page works as before.
+  // Any failure shows one plain line; the self-check, playback and streak keep working.
+  const AI_MIN_SECONDS = 15;
+  let aiRun = 0;       // goes up when the review changes, so a late answer is never shown on another speech
+  let aiClip = null;
+
+  function aiHelper() {
+    const h = window.SoundcheckFeedback;
+    return h && h.ready ? h : null;
+  }
+
+  function showAiNotes() {
+    if (!aiHelper()) return;
+    document.querySelectorAll(".upload-note").forEach((n) => { n.textContent = "Nothing is uploaded unless you ask for a speech check afterward."; });
+    $("self-check-intro").textContent = "Listen once and answer these honestly.";
+  }
+  showAiNotes();
+
+  function resetAi() {
+    aiRun += 1;
+    aiClip = null;
+    $("review-ai").hidden = true;
+    $("ai-ask").hidden = false;
+    $("ai-btn").disabled = false;
+    $("ai-status").textContent = "";
+    $("ai-transcript").hidden = true;
+    $("transcript-text").textContent = "";
+  }
+
+  function offerAi(clip) {
+    resetAi();
+    if (!aiHelper() || !clip || !clip.blob) return;
+    if (clip.seconds < AI_MIN_SECONDS) {
+      $("review-ai").hidden = false;
+      $("ai-ask").hidden = true;
+      $("ai-status").textContent = "Speak for at least " + AI_MIN_SECONDS + " seconds to get a speech check.";
+      return;
+    }
+    aiClip = clip;
+    $("review-ai").hidden = false;
+  }
+
+  $("ai-btn").addEventListener("click", async () => {
+    const helper = aiHelper();
+    const invite = $("invite-code").value.trim();
+    const status = $("ai-status");
+    if (!helper || !aiClip) return;
+    if (!invite) { status.textContent = "Enter your invite code first."; $("invite-code").focus(); return; }
+    const run = aiRun;
+    $("ai-btn").disabled = true;
+    status.textContent = "Turning your speech into text. This usually takes 5 to 20 seconds.";
+    let data;
+    try {
+      data = await helper.transcribe(aiClip.blob, invite, $("human-check"));
+    } catch (err) {
+      if (run !== aiRun) return;
+      status.textContent = (err && err.message) || "That didn't come through. Try again.";
+      $("ai-btn").disabled = false;
+      return;
+    }
+    if (run !== aiRun) return;
+    const words = data && Array.isArray(data.words) ? data.words : [];
+    if (!words.length) {
+      status.textContent = "No words came through. Check that your microphone picked you up, then record again.";
+      return;
+    }
+    $("ai-ask").hidden = true;
+    const m = window.SoundcheckMetrics.analyze(words);
+    renderTranscript(words, m);
+    status.textContent = "Counted by code, not AI. Ums and uhs are highlighted, and long pauses are marked.";
+  });
+
+  // Text only (never innerHTML), so words from a speech can't inject markup (D35).
+  function addText(parent, tag, text, className) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (className) el.className = className;
+    parent.appendChild(el);
+  }
+
+  function renderTranscript(words, m) {
+    $("t-fillers").textContent = String(m.fillerCount);
+    $("t-wpm").textContent = String(m.wordsPerMinute);
+    $("t-pauses").textContent = String(m.longPauses.length);
+    $("transcript-thin").hidden = m.enoughToJudge;
+    const box = $("transcript-text");
+    box.textContent = "";
+    const pauseAfter = {};
+    m.longPauses.forEach((p) => { pauseAfter[p.afterIndex] = p.ms; });
+    words.forEach((w, i) => {
+      addText(box, "span", String(w.text || ""), window.SoundcheckMetrics.isFiller(w.text) ? "w-filler" : "");
+      box.appendChild(document.createTextNode(" "));
+      if (pauseAfter[i]) {
+        addText(box, "span", "pause " + (pauseAfter[i] / 1000).toFixed(1) + "s", "w-pause");
+        box.appendChild(document.createTextNode(" "));
+      }
+    });
+    $("ai-transcript").hidden = false;
   }
 
   // After a speech, go back to the tour so you see your step land.
   $("again-btn").addEventListener("click", () => {
+    resetAi();
     state.clips.forEach((clip) => URL.revokeObjectURL(clip.url));
     state.clips = [];
     state.session += 1;
