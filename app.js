@@ -830,7 +830,13 @@
 
   function offerAi(clip) {
     resetAi();
-    if (!aiHelper() || !clip || !clip.blob || clip.seconds < AI_MIN_SECONDS) return;
+    if (!aiHelper() || !clip || !clip.blob) return;
+    if (clip.seconds < AI_MIN_SECONDS) {
+      $("review-ai").hidden = false;
+      $("ai-ask").hidden = true;
+      $("ai-status").textContent = "Speak for at least " + AI_MIN_SECONDS + " seconds to get AI feedback.";
+      return;
+    }
     aiClip = clip;
     // An Open Mic has only the person's own title, not a prompt to answer.
     aiContext = { kind: state.openMic ? "open-mic" : "speech", prompt: state.openMic ? "" : state.prompt.text };
