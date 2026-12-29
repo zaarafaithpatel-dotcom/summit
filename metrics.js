@@ -1,4 +1,4 @@
-// SUMMIT. speech metrics: plain code, no AI (D12, D13). Works in the browser and in Node tests.
+// Soundcheck speech metrics: plain code, no AI (D12, D13). Works in the browser and in Node tests.
 // Input: words from the transcript, each { text, start, end } with times in milliseconds.
 
 (function (root) {
@@ -56,5 +56,5 @@
 
   var api = { analyze: analyze, isFiller: isFiller, isWatchWord: isWatchWord, FILLERS: FILLERS, WATCH_WORDS: WATCH_WORDS, LONG_PAUSE_MS: LONG_PAUSE_MS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.SummitMetrics = api;
+  else root.SoundcheckMetrics = api;
 })(typeof window !== "undefined" ? window : this);

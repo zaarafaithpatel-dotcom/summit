@@ -1,4 +1,4 @@
-// SUMMIT. helper (Cloud Functions for Firebase, 2nd gen). Replaces the Cloudflare Worker (D50).
+// Soundcheck helper (Cloud Functions for Firebase, 2nd gen). Replaces the Cloudflare Worker (D50).
 // READ BEFORE MERGING (B17): this file handles API keys and user audio.
 //
 // `transcribe` is a callable function. The website calls it with the Firebase JS SDK:

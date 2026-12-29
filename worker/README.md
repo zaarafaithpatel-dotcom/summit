@@ -1,4 +1,4 @@
-# SUMMIT. helper (Cloudflare Worker)
+# Soundcheck helper (Cloudflare Worker)
 
 The helper sits between the website and AssemblyAI so the API key never appears in the public site or repo (Q13, D20, D24). It is **not** served by GitHub Pages; it runs on Cloudflare.
 
@@ -24,7 +24,7 @@ Nothing is stored by the helper, and it never logs audio, transcripts or keys.
 
 1. **Workers & Pages** > open `summit-helper`. (If it doesn't exist yet: **Create application** > **Hello World** > name it `summit-helper` > **Deploy**.)
 2. **Edit code**. Delete everything in the editor, paste the whole of `summit-helper.js`, then click **Deploy**.
-3. **Turnstile** (left menu) > **Add widget**. Name: `SUMMIT. helper`. Hostname: `zaarafaithpatel-dotcom.github.io`. Widget mode: **Managed**. Create it. You get a **site key** (public, fine to share) and a **secret key** (private).
+3. **Turnstile** (left menu) > **Add widget**. Name: `Soundcheck helper`. Hostname: `zaarafaithpatel-dotcom.github.io`. Widget mode: **Managed**. Create it. You get a **site key** (public, fine to share) and a **secret key** (private).
 4. Back in `summit-helper` > **Settings** > **Variables and Secrets** > **Add**:
 
    | Name | Type | Value |

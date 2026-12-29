@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SUMMIT. transcription test</title>
+<title>Soundcheck transcription test</title>
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://*.workers.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -12,16 +12,16 @@
      The recording goes to our Cloudflare helper, then to AssemblyAI, and is deleted there after transcribing.
      Nothing is saved in this page. */
   :root {
-    --bg: #f6faf7; --surface: #ffffff; --text: #17261d; --muted: #5b6e62;
-    --border: #d5e3d9; --accent: #1f7a4a; --accent-hover: #186239; --accent-deep: #145a35;
-    --accent-soft: #e3f2e8; --on-accent: #ffffff; --warn: #9a5b00; --filler: #fde7b0; --filler-text: #5a3d00;
+    --bg: #fff8f6; --surface: #ffffff; --text: #2a0f12; --muted: #73494b;
+    --border: #f0cfca; --accent: #7d1722; --accent-hover: #94202d; --accent-deep: #560d16;
+    --accent-soft: #fbe0dd; --on-accent: #ffffff; --warn: #9a5b00; --filler: #fde7b0; --filler-text: #5a3d00;
     --pause: #dfe7ef; --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1712; --surface: #17221b; --text: #e6efe9; --muted: #9cb0a3;
-      --border: #2a3a30; --accent: #4cc283; --accent-hover: #6fd39c; --accent-deep: #2e8a59;
-      --accent-soft: #1d3326; --on-accent: #0b1a11; --warn: #f0b45a; --filler: #5a4410; --filler-text: #ffe3a3;
+      --bg: #1a0c0e; --surface: #271316; --text: #f7e9e7; --muted: #c9a3a1;
+      --border: #472327; --accent: #f0898a; --accent-hover: #f6a9a8; --accent-deep: #b04a50;
+      --accent-soft: #43191e; --on-accent: #2a0b0f; --warn: #f0b45a; --filler: #5a4410; --filler-text: #ffe3a3;
       --pause: #26313b;
     }
   }
@@ -59,7 +59,7 @@
 <body>
 <main>
   <h1>Transcription test</h1>
-  <p class="lead">A week 2 test tool for SUMMIT. Record a short speech, get a word-for-word transcript with filler words kept, and see the counts our code calculates. No AI feedback yet.</p>
+  <p class="lead">A week 2 test tool for Soundcheck. Record a short speech, get a word-for-word transcript with filler words kept, and see the counts our code calculates. No AI feedback yet.</p>
 
   <section class="card stack" aria-labelledby="setup-h">
     <h2 id="setup-h">1. Setup</h2>
@@ -112,7 +112,7 @@
   </section>
 </main>
 
-<script src="metrics.js"></script>
-<script src="transcribe-test.js"></script>
+<script src="metrics.js?v=2026-12-28a"></script>
+<script src="transcribe-test.js?v=2026-12-28a"></script>
 </body>
 </html>

@@ -114,7 +114,7 @@
 
   function showResults(data) {
     var words = Array.isArray(data.words) ? data.words : [];
-    var m = window.SummitMetrics.analyze(words);
+    var m = window.SoundcheckMetrics.analyze(words);
     $("m-fpm").textContent = m.fillersPerMinute;
     $("m-fillers").textContent = m.fillerCount;
     $("m-wpm").textContent = m.wordsPerMinute;
@@ -129,8 +129,8 @@
     words.forEach(function (w, i) {
       var span = document.createElement("span");
       span.textContent = w.text;
-      if (window.SummitMetrics.isFiller(w.text)) span.className = "w-filler";
-      else if (window.SummitMetrics.isWatchWord(w.text)) span.className = "w-watch";
+      if (window.SoundcheckMetrics.isFiller(w.text)) span.className = "w-filler";
+      else if (window.SoundcheckMetrics.isWatchWord(w.text)) span.className = "w-watch";
       box.appendChild(span);
       box.appendChild(document.createTextNode(" "));
       if (pauseAfter[i]) {

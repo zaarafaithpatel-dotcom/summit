@@ -1,4 +1,4 @@
-# SUMMIT.
+# Soundcheck
 
 Impromptu speaking practice. Plain HTML, CSS and JavaScript. No build step, no packages.
 
@@ -6,12 +6,12 @@ Impromptu speaking practice. Plain HTML, CSS and JavaScript. No build step, no p
 
 | File | What it does |
 |---|---|
-| `index.html` | Homepage (Dec 5): drawn mountain hero (SVG, animated with CSS), how it works, FAQ; styles in `landing.css`, script in `landing.js`, media in `assets/landing/` |
+| `index.html` | Homepage (Dec 5): drawn stage hero (`assets/landing/stage.svg`), how it works, FAQ; styles in `landing.css`, script in `landing.js`, media in `assets/landing/` |
 | `app.html` | The app: age check, Path and Practice tabs, prompt roll, prep, speaking, review (was `index.html` until Dec 5) |
-| `styles.css` | Green palette, light and dark mode (follows the device) |
+| `styles.css` | Dark curtain red and light red palette |
 | `prompts.js` | Draft prompt bank and Level 2 follow-up questions. Edit this to add prompts. |
 | `app.js` | Tabs, lesson mode, timers, recording, levels and review logic |
-| `mountain.js` | Mountain progress: steps, base camps, snow days, the Path trail |
+| `tour.js` | Tour progress: steps, rooms, missed days, the Path trail (artwork in `assets/tour.svg`) |
 | `metrics.js` | Filler, pace and pause counts from a transcript (plain code, no AI) |
 | `transcribe-test.html` | Week 2 test page: record, transcribe through the helper, see counts |
 | `e2-device-check.html` | Microphone check (E2) |
@@ -38,8 +38,8 @@ Note: GitHub Pages sites are public. Anyone with the link can open it.
 
 ## What works now
 
-- Path tab: the mountain as a trail of 20 steps with base camps; today's speech; streak
-- Practice tab: any level and category
+- Path tab: a tour of 20 steps through four rooms, from an empty room to the podium in an arena; today's speech; streak
+- Practice tab: Soundcheck (roll a prompt, any level and category) and Open mic (your own speech, up to 2 minutes, no effect on the streak)
 - Lesson mode: speeches run full screen with a quit button and progress bar
 
 - 13+ age check
@@ -54,4 +54,4 @@ Recordings stay in the browser tab and are gone when you leave. Nothing is uploa
 
 ## Not included yet
 
-AI feedback, scores, accounts, the score ridge on the mountain, Leaderboard and Profile tabs. Transcription runs only on the test page until the helper is set up (see `worker/README.md`).
+AI feedback, scores, accounts, Leaderboard and Profile tabs. Transcription runs only on the test page until the helper is set up (see `worker/README.md`).

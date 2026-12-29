@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SUMMIT. E2 device check</title>
+<title>Soundcheck E2 device check</title>
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
@@ -11,15 +11,15 @@
   /* E2 device-variance test page. Internal tool, not part of the user-facing app.
      Nothing is uploaded or saved: audio is analysed in this tab and discarded. */
   :root {
-    --bg: #f6faf7; --surface: #ffffff; --text: #17261d; --muted: #5b6e62;
-    --border: #d5e3d9; --accent: #1f7a4a; --accent-hover: #186239;
-    --accent-soft: #e3f2e8; --on-accent: #ffffff; --warn: #9a5b00; --radius: 14px;
+    --bg: #fff8f6; --surface: #ffffff; --text: #2a0f12; --muted: #73494b;
+    --border: #f0cfca; --accent: #7d1722; --accent-hover: #94202d;
+    --accent-soft: #fbe0dd; --on-accent: #ffffff; --warn: #9a5b00; --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1712; --surface: #17221b; --text: #e6efe9; --muted: #9cb0a3;
-      --border: #2a3a30; --accent: #4cc283; --accent-hover: #6fd39c;
-      --accent-soft: #1d3326; --on-accent: #0b1a11; --warn: #f0b45a;
+      --bg: #1a0c0e; --surface: #271316; --text: #f7e9e7; --muted: #c9a3a1;
+      --border: #472327; --accent: #f0898a; --accent-hover: #f6a9a8;
+      --accent-soft: #43191e; --on-accent: #2a0b0f; --warn: #f0b45a;
     }
   }
   * { box-sizing: border-box; }
@@ -57,7 +57,7 @@
 <body>
 <main>
   <h1>Microphone check (E2)</h1>
-  <p class="lead">A test tool for SUMMIT. It measures how loud your voice reaches the browser on this device, once with the browser's automatic volume and noise processing on and once with it off. Nothing is recorded, uploaded or saved.</p>
+  <p class="lead">A test tool for Soundcheck. It measures how loud your voice reaches the browser on this device, once with the browser's automatic volume and noise processing on and once with it off. Nothing is recorded, uploaded or saved.</p>
 
   <!-- Step 1: microphone access and choice -->
   <div class="card stack" id="access-card">
