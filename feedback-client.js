@@ -72,9 +72,18 @@
     return data;
   }
 
-  // Hidden from everyone until testing is done: only app.html?speechcheck shows it. The invite code still applies.
+  // Hidden from everyone until testing is done: only people who have opened app.html?speechcheck see it. The invite code still applies.
   // To turn it on for all, set LIVE to true.
   const LIVE = false;
-  const testing = new URLSearchParams(window.location.search).has("speechcheck");
+  // The test link is remembered in this browser, so testers still see the speech check when they come
+  // back through the homepage. app.html?speechcheck=off forgets it.
+  const TESTER_KEY = "summit.speechCheckTester";
+  const testParam = new URLSearchParams(window.location.search).get("speechcheck");
+  let testing = testParam !== null && testParam !== "off";
+  try {
+    if (testing) localStorage.setItem(TESTER_KEY, "yes");
+    else if (testParam === "off") localStorage.removeItem(TESTER_KEY);
+    else testing = localStorage.getItem(TESTER_KEY) === "yes";
+  } catch (e) { /* storage unavailable: the test link still works on its own */ }
   window.SoundcheckFeedback = { ready: Boolean(HELPER_URL && TURNSTILE_SITE_KEY && (LIVE || testing)), transcribe };
 })();
